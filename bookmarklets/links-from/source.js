@@ -120,7 +120,7 @@
     const report = reportWindow.document;
     const sourceName = sourceUrl.hostname || sourceUrl.href;
     report.documentElement.lang = "en";
-    report.title = "Links From — " + sourceName;
+    report.title = "🔗 Liens — " + sourceName;
 
     function create(tag, text, className) {
       const node = report.createElement(tag);
@@ -154,7 +154,7 @@
 
     const main = create("main");
     const header = create("header", undefined, "hero");
-    const title = create("h1", "Links From");
+    const title = create("h1", "🔗 Liens");
     const address = create("p", sourceName, "source");
     address.title = sourceUrl.href;
     const actions = create("div", undefined, "actions");
@@ -439,7 +439,7 @@
   const sourceUrl = new URL(location.href);
   const reportWindow = window.open("about:blank", "_blank");
   if (!reportWindow) {
-    window.alert("Links From could not open a report tab. Allow pop-ups for this site and run the bookmarklet again.");
+    window.alert("Liens could not open a report tab. Allow pop-ups for this site and run the bookmarklet again.");
     return;
   }
 

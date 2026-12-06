@@ -5,9 +5,9 @@ Ctrl+F ne trouve rien. Le lien dort dans un menu fermé.
 
 1️⃣ Glissez « 🔍 Ancres » dans vos favoris
 2️⃣ Collez les ancres signalées par le crawler
-3️⃣ Cliquez sur une ancre : la page défile jusqu'au lien et le surligne
+3️⃣ Cliquez sur « Analyser » puis sur une ancre : la page défile jusqu'au lien et le surligne
 
-Le lien se cache dans un menu ? Cochez « Forcer l'affichage ».
+Le lien se cache dans un menu ? Cochez « Forcer l'affichage » et relancez l'analyse.
 Le menu s'ouvre. Le lien apparaît.
 
 Chaque lien trouvé en quelques secondes. La liste part au dev.

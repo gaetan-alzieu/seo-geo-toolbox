@@ -9,7 +9,7 @@ Internes. Externes. Liens vides. Tout est compté.
 3️⃣ Cliquez : le rapport liste chaque lien et ses attributs
 
 Un filtre isole les liens externes. Le nofollow sponsored saute aux yeux.
-« Copy all links » envoie l'inventaire dans votre tableur.
+« Copy all links » copie l'inventaire. Collez-le dans votre tableur.
 
 Zéro crawler. Zéro extension.
 Inspiré d'ExLinks de Liam Delahunty.

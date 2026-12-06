@@ -1,18 +1,18 @@
 # Find Links
 
-Locate links by their anchor text, including links in menus and accordions.
+Repère les liens à partir de leur texte d’ancre, y compris dans les menus et les accordéons.
 
-## Install
+## Installation
 
-[Open the installation page](https://gaetan-alzieu.github.io/seo-geo-toolbox/) and drag **Find Links** to your bookmarks bar.
+[Ouvrez la page d’installation](https://gaetan-alzieu.github.io/seo-geo-toolbox/#find-links) et glissez **Find Links** dans votre barre de favoris.
 
-For manual installation, create a bookmark in a desktop browser. Copy the entire line from [bookmarklet.txt](bookmarklet.txt), including `javascript:`, into the bookmark’s URL field. Open the page you want to inspect and select the bookmark.
+Pour une installation manuelle, créez un favori dans un navigateur sur ordinateur et collez dans son champ URL la ligne complète de [bookmarklet.txt](bookmarklet.txt), préfixe `javascript:` compris.
 
-## Use
+## Utilisation
 
-1. Paste one anchor per line from a crawler export or an audit report.
-2. Select **Analyser** to highlight matches. Use the panel arrows to move between occurrences.
-3. Enable **Inclure les masqués** to count hidden matches. Enable **Forcer l’affichage** to reveal some hidden matches in the current page.
-4. Select **Copier le rapport** to copy the results as TSV, or close the panel to remove the highlights.
+1. Collez une ancre par ligne, par exemple depuis un export de crawler ou un rapport d’audit.
+2. Cliquez sur **Analyser** pour surligner les correspondances. Les flèches du panneau permettent de passer d’une occurrence à l’autre.
+3. Cochez **Inclure les masqués** pour compter les correspondances masquées, et **Forcer l’affichage** pour faire apparaître certaines d’entre elles dans la page.
+4. Cliquez sur **Copier le rapport** pour copier les résultats au format TSV, ou fermez le panneau pour retirer les surlignages.
 
-The panel is in French. It looks for text in the current document and can temporarily change how hidden elements display. It remembers the anchors, settings and panel position in the current site's local browser storage. The tool uses the anchor text you give it and does not check the HTTP status of each destination.
+L’outil cherche le texte dans le document courant et peut modifier temporairement l’affichage des éléments masqués. Il mémorise les ancres, les réglages et la position du panneau dans le stockage local du navigateur pour le site visité. Il se base sur le texte d’ancre fourni et ne vérifie pas le code HTTP des destinations.

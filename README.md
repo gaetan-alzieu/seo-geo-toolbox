@@ -1,14 +1,28 @@
-# Links From
+# SEO & GEO Toolbox
+
+Five browser bookmarklets for inspecting links, page HTML and heading structure.
+
+[Open the installation page](https://gaetan-alzieu.github.io/seo-geo-toolbox/) and drag a bookmarklet button to your desktop browser’s bookmarks bar. Then open the page you want to inspect and select the bookmark.
+
+| Bookmarklet | What it does |
+| --- | --- |
+| [Links From](links-from.bookmarklet.txt) | Inspect, filter and export links from the current page. |
+| [Copie source HTML](bookmarklets/copy-response-html/README.md) | Copy the HTML response from the server. |
+| [Copie HTML after JS load](bookmarklets/copy-rendered-html/README.md) | Copy the rendered HTML after JavaScript runs. |
+| [Repérer un lien par son texte](bookmarklets/find-link-anchors/README.md) | Highlight links by their visible or accessible text. |
+| [H1-H6](bookmarklets/highlight-headings/README.md) | Show heading levels on the current page. |
+
+## Links From
 
 A browser bookmarklet that opens a report of the links in the current page. Inspect the destination, see how each URL was written and copy the results into a spreadsheet.
 
-## Install
+### Install
 
 1. Download or open [links-from.bookmarklet.txt](links-from.bookmarklet.txt) and copy its entire line, including the `javascript:` prefix.
 2. Create a bookmark called **Links From** in your desktop browser and paste the line into the bookmark's URL field.
 3. Open an ordinary web page and click the bookmark. If the browser blocks the report tab, allow the pop-up and try again.
 
-## Use the report
+### Use the report
 
 | Action | Result |
 | --- | --- |
@@ -19,7 +33,7 @@ A browser bookmarklet that opens a report of the links in the current page. Insp
 
 A confirmation shows how many links were copied. Use the search field and filters to find a particular anchor, URL type, destination or link attribute. The report shows 100 rows per page. Repeated destinations stay in the export so you can see each occurrence.
 
-## Read the columns
+### Read the columns
 
 - **Anchor** shows the link text or a fallback from ARIA labels, image alt text or title.
 - **URL** shows the full destination using the document’s base URL. For invalid links, it shows the value as written.

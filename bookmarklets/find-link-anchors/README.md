@@ -1,10 +1,12 @@
-# Find Link Anchors
+# Repérer un lien par son texte
 
 Locate links by their anchor text, including links in menus and accordions.
 
 ## Install
 
-Create a bookmark in a desktop browser. Copy the entire line from [bookmarklet.txt](bookmarklet.txt), including `javascript:`, into the bookmark’s URL field. Open the page you want to inspect and select the bookmark.
+[Open the installation page](https://gaetan-alzieu.github.io/seo-geo-toolbox/) and drag **Repérer un lien par son texte** to your bookmarks bar.
+
+For manual installation, create a bookmark in a desktop browser. Copy the entire line from [bookmarklet.txt](bookmarklet.txt), including `javascript:`, into the bookmark’s URL field. Open the page you want to inspect and select the bookmark.
 
 ## Use
 

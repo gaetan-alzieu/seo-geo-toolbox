@@ -1,0 +1,26 @@
+Votre crawler signale des liens cassés. Mais où sont-ils sur la page ?
+
+C’est souvent là qu’on perd du temps : Ctrl+F, menus à ouvrir un par un, code source…
+
+🔍 Ancres, un bookmarklet gratuit que j’ai créé, retrouve les liens d’une page à partir de leur texte d’ancre.
+
+Comment l’utiliser :
+1️⃣ Glissez le bouton « 🔍 Ancres » dans votre barre de favoris (une seule fois)
+2️⃣ Sur la page, cliquez dessus et collez les ancres signalées par votre crawler (une par ligne)
+3️⃣ Cliquez sur « Analyser » puis sur une ancre : la page défile jusqu’au lien et le surligne
+
+Dans la vidéo :
+→ le 1ᵉʳ lien est surligné dans le texte, on l’ouvre : 404, lien cassé confirmé
+→ le 2ᵉ est introuvable à l’écran, caché dans le méga-menu
+→ on coche « Forcer l’affichage » : le menu s’ouvre et le lien apparaît
+→ « Copier le rapport » exporte tout en TSV, prêt à coller dans un tableur
+
+⏱ Résultat : chaque lien localisé en quelques secondes, même caché. Il n’y a plus qu’à envoyer la liste au dev ou au webmaster.
+
+Le panneau garde vos ancres en mémoire : rouvrez-le sur une autre page, l’analyse se relance.
+
+🔗 Installer l’outil (gratuit) : https://gaetan-alzieu.github.io/seo-geo-toolbox/#find-links
+
+Vous l’utiliseriez sur quel type d’audit ?
+
+#SEO #LiensCassés #MaillageInterne #Bookmarklet

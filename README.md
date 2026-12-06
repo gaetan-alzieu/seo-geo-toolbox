@@ -2,15 +2,15 @@
 
 Five browser bookmarklets for inspecting links, page HTML and heading structure.
 
-[Open the installation page](https://gaetan-alzieu.github.io/seo-geo-toolbox/) and drag a bookmarklet button to your desktop browser’s bookmarks bar. Then open the page you want to inspect and select the bookmark.
+**[Install the bookmarklets by drag and drop](https://gaetan-alzieu.github.io/seo-geo-toolbox/)** and drag a bookmarklet button to your desktop browser’s bookmarks bar. Then open the page you want to inspect and select the bookmark.
 
 | Bookmarklet | What it does |
 | --- | --- |
-| [HTML After JS](bookmarklets/copy-rendered-html/README.md) | Copy the rendered HTML after JavaScript runs. |
-| [HTML Source](bookmarklets/copy-response-html/README.md) | Copy the HTML response from the server. |
-| [Links From](links-from.bookmarklet.txt) | Inspect, filter and export links from the current page. |
-| [H1-H6](bookmarklets/highlight-headings/README.md) | Show heading levels on the current page. |
-| [Find Links](bookmarklets/find-link-anchors/README.md) | Highlight links by their visible or accessible text. |
+| [HTML After JS](https://gaetan-alzieu.github.io/seo-geo-toolbox/#html-after-js) | Copy the rendered HTML after JavaScript runs. |
+| [HTML Source](https://gaetan-alzieu.github.io/seo-geo-toolbox/#html-source) | Copy the HTML response from the server. |
+| [Links From](https://gaetan-alzieu.github.io/seo-geo-toolbox/#links-from) | Inspect, filter and export links from the current page. |
+| [H1-H6](https://gaetan-alzieu.github.io/seo-geo-toolbox/#h1-h6) | Show heading levels on the current page. |
+| [Find Links](https://gaetan-alzieu.github.io/seo-geo-toolbox/#find-links) | Highlight links by their visible or accessible text. |
 
 ## Links From
 

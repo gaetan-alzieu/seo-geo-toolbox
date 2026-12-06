@@ -1,13 +1,13 @@
 # HTML Source
 
-Request the current page again and copy the response HTML to the clipboard.
+Redemande la page courante au serveur et copie le HTML de la réponse dans le presse-papiers.
 
-## Install
+## Installation
 
-[Open the installation page](https://gaetan-alzieu.github.io/seo-geo-toolbox/) and drag **HTML Source** to your bookmarks bar.
+[Ouvrez la page d’installation](https://gaetan-alzieu.github.io/seo-geo-toolbox/#html-source) et glissez **HTML Source** dans votre barre de favoris.
 
-For manual installation, create a bookmark in a desktop browser. Copy the entire line from [bookmarklet.txt](bookmarklet.txt), including `javascript:`, into the bookmark’s URL field. Open the page you want to inspect and select the bookmark.
+Pour une installation manuelle, créez un favori dans un navigateur sur ordinateur et collez dans son champ URL la ligne complète de [bookmarklet.txt](bookmarklet.txt), préfixe `javascript:` compris.
 
-## Use
+## Utilisation
 
-Run the bookmarklet on a page and paste the result into a text editor. Compare it with the output of HTML After JS to see what the browser added after the response. The bookmarklet makes a new request to the current URL, so dynamic or personalized content may differ from the original navigation. Clipboard access depends on browser permissions and the page context.
+Cliquez sur le favori depuis la page et collez le résultat dans un éditeur de texte. Comparez-le avec la sortie de HTML After JS pour voir ce que le navigateur a ajouté après la réponse du serveur. Le bookmarklet envoie une nouvelle requête vers l’URL courante : un contenu dynamique ou personnalisé peut donc différer de la navigation d’origine. L’accès au presse-papiers dépend des autorisations du navigateur et du contexte de la page.

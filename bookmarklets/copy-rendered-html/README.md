@@ -1,13 +1,13 @@
 # HTML After JS
 
-Copy the current rendered document’s outer HTML to the clipboard.
+Copie dans le presse-papiers le HTML complet du document tel qu’il est rendu, après exécution du JavaScript.
 
-## Install
+## Installation
 
-[Open the installation page](https://gaetan-alzieu.github.io/seo-geo-toolbox/) and drag **HTML After JS** to your bookmarks bar.
+[Ouvrez la page d’installation](https://gaetan-alzieu.github.io/seo-geo-toolbox/#html-after-js) et glissez **HTML After JS** dans votre barre de favoris.
 
-For manual installation, create a bookmark in a desktop browser. Copy the entire line from [bookmarklet.txt](bookmarklet.txt), including `javascript:`, into the bookmark’s URL field. Open the page you want to inspect and select the bookmark.
+Pour une installation manuelle, créez un favori dans un navigateur sur ordinateur et collez dans son champ URL la ligne complète de [bookmarklet.txt](bookmarklet.txt), préfixe `javascript:` compris.
 
-## Use
+## Utilisation
 
-Open the page, wait for the content you want to inspect and run the bookmarklet. Paste the result into a text editor. This captures the current DOM, including changes already applied by JavaScript. Clipboard access depends on browser permissions and the page context.
+Ouvrez la page, attendez que le contenu à inspecter soit chargé, puis cliquez sur le favori. Collez le résultat dans un éditeur de texte. Le bookmarklet capture le DOM courant, modifications JavaScript déjà appliquées comprises. L’accès au presse-papiers dépend des autorisations du navigateur et du contexte de la page.

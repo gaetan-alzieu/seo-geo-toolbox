@@ -1,13 +1,13 @@
 # H1-H6
 
-Label and highlight HTML headings to inspect a page’s heading structure.
+Étiquette et surligne les titres HTML pour inspecter la structure des titres d’une page.
 
-## Install
+## Installation
 
-[Open the installation page](https://gaetan-alzieu.github.io/seo-geo-toolbox/) and drag **H1-H6** to your bookmarks bar.
+[Ouvrez la page d’installation](https://gaetan-alzieu.github.io/seo-geo-toolbox/#h1-h6) et glissez **H1-H6** dans votre barre de favoris.
 
-For manual installation, create a bookmark in a desktop browser. Copy the entire line from [bookmarklet.txt](bookmarklet.txt), including `javascript:`, into the bookmark’s URL field. Open the page you want to inspect and select the bookmark.
+Pour une installation manuelle, créez un favori dans un navigateur sur ordinateur et collez dans son champ URL la ligne complète de [bookmarklet.txt](bookmarklet.txt), préfixe `javascript:` compris.
 
-## Use
+## Utilisation
 
-Run the bookmarklet and look for labels such as [H1], [H2] and [H3]. Reload the page to remove the temporary styling. The bookmarklet adds CSS to the current document and makes no network requests.
+Cliquez sur le favori et repérez les étiquettes [H1], [H2], [H3], etc. Rechargez la page pour retirer le style temporaire. Le bookmarklet ajoute du CSS au document courant et n’envoie aucune requête réseau.

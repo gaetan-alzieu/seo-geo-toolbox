@@ -1,0 +1,18 @@
+Vous venez de publier une page.
+Vos titres sont-ils bien balisés ?
+
+Un clic. Tous vos Hn s'affichent sur la page.
+Deux H1 ? Un H2 qui saute au H5 ? Vous le voyez en un coup d'œil.
+
+1️⃣ Glissez « 🔠 H1–H6 » dans vos favoris
+2️⃣ Ouvrez la page
+3️⃣ Cliquez : chaque titre porte son étiquette [H1] [H2] [H3]
+
+Pas d'inspecteur. Pas de code source. Pas d'extension.
+Les corrections partent au dev en 2 minutes.
+
+🔗 https://gaetan-alzieu.github.io/seo-geo-toolbox/#h1-h6
+
+Quelle erreur de Hn croisez-vous le plus ?
+
+#SEO #SEOTechnique #Bookmarklet

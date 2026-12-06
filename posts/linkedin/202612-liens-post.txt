@@ -1,0 +1,21 @@
+Refonte. Migration. Audit de maillage.
+Il vous faut tous les liens de la page. Maintenant.
+
+Un clic. Le rapport s'ouvre dans un nouvel onglet.
+Internes. Externes. Liens vides. Tout est compté.
+
+1️⃣ Glissez « 🔗 Liens » dans vos favoris
+2️⃣ Ouvrez la page
+3️⃣ Cliquez : le rapport liste chaque lien et ses attributs
+
+Un filtre isole les liens externes. Le nofollow sponsored saute aux yeux.
+« Copy all links » copie l'inventaire. Collez-le dans votre tableur.
+
+Zéro crawler. Zéro extension.
+Inspiré d'ExLinks de Liam Delahunty.
+
+🔗 https://gaetan-alzieu.github.io/seo-geo-toolbox/#links-from
+
+Quel filtre vous sert le plus ?
+
+#SEO #MaillageInterne #Bookmarklet

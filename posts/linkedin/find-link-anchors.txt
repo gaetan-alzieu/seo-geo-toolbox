@@ -13,9 +13,9 @@ Dans la vidéo :
 → le 1ᵉʳ lien est surligné dans le texte, on l’ouvre : 404, lien cassé confirmé
 → le 2ᵉ est introuvable à l’écran, caché dans le méga-menu
 → on coche « Forcer l’affichage » et on relance « Analyser » : le menu s’ouvre et le lien apparaît
-→ « Copier le rapport » exporte tout en TSV, prêt à coller dans un tableur
+→ « Copier le rapport » copie les résultats en TSV, prêts à coller dans un tableur
 
-⏱ Résultat : chaque lien localisé en quelques secondes, même caché. Il n’y a plus qu’à envoyer la liste au dev ou au webmaster.
+⏱ Résultat : chaque lien localisé en quelques secondes, même caché dans un menu. Il n’y a plus qu’à envoyer la liste au dev ou au webmaster.
 
 Le panneau garde vos ancres en mémoire sur le même site : rouvrez-le sur une autre page du site, l’analyse se relance.
 

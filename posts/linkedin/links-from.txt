@@ -2,7 +2,7 @@ Combien de liens sur cette page ? Et lesquels posent problème ?
 
 Avant une refonte, une migration ou un audit de maillage, il faut l’inventaire complet. En 1 clic.
 
-🔗 Liens, un bookmarklet gratuit que j’ai créé, ouvre un rapport de tous les liens de la page dans un nouvel onglet.
+🔗 Liens, un bookmarklet gratuit que j’ai créé, ouvre un rapport de tous les liens présents dans la page dans un nouvel onglet.
 
 Comment l’utiliser :
 1️⃣ Glissez le bouton « 🔗 Liens » dans votre barre de favoris (une seule fois)
@@ -11,12 +11,12 @@ Comment l’utiliser :
 
 Dans la vidéo :
 → 2 liens sans URL (href vide ou absent) repérés tout de suite
-→ filtre « External » : le lien partenaire est bien en nofollow sponsored
+→ filtre « External » : la colonne Attributes montre que le lien partenaire est bien en nofollow sponsored
 → « Copy all links » : l’inventaire part dans le tableur, ancre, URL, type d’URL, destination et attributs
 
 ⏱ Résultat : l’inventaire des liens d’une page en quelques secondes, sans crawler ni extension. Il n’y a plus qu’à trier et corriger.
 
-Le rapport reste dans votre navigateur et n’appelle aucune URL. Outil inspiré du bookmarklet ExLinks de Liam Delahunty.
+Le rapport est généré dans votre navigateur, sans aucune requête vers les liens analysés. Outil inspiré du bookmarklet ExLinks de Liam Delahunty.
 
 🔗 Installer l’outil (gratuit) : https://gaetan-alzieu.github.io/seo-geo-toolbox/#links-from
 

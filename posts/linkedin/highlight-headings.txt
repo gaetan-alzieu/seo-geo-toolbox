@@ -1,6 +1,6 @@
 Votre page a peut-être 2 H1… et personne ne l’a remarqué.
 
-Sur la page de démo de la vidéo, j’ai trouvé 2 erreurs de titres en quelques secondes, sans ouvrir le code source.
+Sur la page de démo de la vidéo, j’ai repéré les problèmes de titres en quelques secondes, sans ouvrir le code source.
 
 🔠 H1–H6, un bookmarklet gratuit que j’ai créé, affiche le niveau de chaque titre directement sur la page.
 
@@ -11,12 +11,12 @@ Comment l’utiliser :
 
 Ce qu’on repère tout de suite :
 → un logo balisé en H1, en plus du vrai titre
-→ un niveau sauté (un H5 directement sous un H2)
+→ un niveau sauté (passage direct de H2 à H5)
 → des titres de colonne latérale qui brouillent la structure
 
 ⏱ Résultat : 2 secondes au lieu de fouiller l’inspecteur titre par titre. Il ne reste qu’à envoyer les corrections au dev.
 
-Rechargez la page et tout disparaît : rien n’est installé, aucune donnée n’est envoyée.
+Rechargez la page et les surlignages disparaissent. Aucune extension, aucune donnée envoyée.
 
 🔗 Installer l’outil (gratuit) : https://gaetan-alzieu.github.io/seo-geo-toolbox/#h1-h6
 

@@ -1,26 +1,19 @@
-Votre crawler signale des liens cassés. Mais où sont-ils sur la page ?
+Votre crawler signale deux liens cassés.
+Où sont-ils sur la page ? Bonne chance.
 
-C’est souvent là qu’on perd du temps : Ctrl+F, menus à ouvrir un par un, code source…
+Ctrl+F ne trouve rien. Le lien dort dans un menu fermé.
 
-🔍 Ancres, un bookmarklet gratuit que j’ai créé, retrouve les liens d’une page à partir de leur texte d’ancre.
+1️⃣ Glissez « 🔍 Ancres » dans vos favoris
+2️⃣ Collez les ancres signalées par le crawler
+3️⃣ Cliquez sur une ancre : la page défile jusqu'au lien et le surligne
 
-Comment l’utiliser :
-1️⃣ Glissez le bouton « 🔍 Ancres » dans votre barre de favoris (une seule fois)
-2️⃣ Sur la page, cliquez dessus et collez les ancres signalées par votre crawler (une par ligne)
-3️⃣ Cliquez sur « Analyser » puis sur une ancre : la page défile jusqu’au lien et le surligne
+Le lien se cache dans un menu ? Cochez « Forcer l'affichage ».
+Le menu s'ouvre. Le lien apparaît.
 
-Dans la vidéo :
-→ le 1ᵉʳ lien est surligné dans le texte, on l’ouvre : 404, lien cassé confirmé
-→ le 2ᵉ est introuvable à l’écran, caché dans le méga-menu
-→ on coche « Forcer l’affichage » et on relance « Analyser » : le menu s’ouvre et le lien apparaît
-→ « Copier le rapport » copie les résultats en TSV, prêts à coller dans un tableur
+Chaque lien trouvé en quelques secondes. La liste part au dev.
 
-⏱ Résultat : chaque lien localisé en quelques secondes, même caché dans un menu. Il n’y a plus qu’à envoyer la liste au dev ou au webmaster.
+🔗 https://gaetan-alzieu.github.io/seo-geo-toolbox/#find-links
 
-Le panneau garde vos ancres en mémoire sur le même site : rouvrez-le sur une autre page du site, l’analyse se relance.
+Combien de temps perdez-vous à chercher un lien cassé ?
 
-🔗 Installer l’outil (gratuit) : https://gaetan-alzieu.github.io/seo-geo-toolbox/#find-links
-
-Vous l’utiliseriez sur quel type d’audit ?
-
-#SEO #LiensCassés #MaillageInterne #Bookmarklet
+#SEO #LiensCassés #Bookmarklet

@@ -1,25 +1,21 @@
-Combien de liens sur cette page ? Et lesquels posent problème ?
+Refonte. Migration. Audit de maillage.
+Il vous faut tous les liens de la page. Maintenant.
 
-Avant une refonte, une migration ou un audit de maillage, il faut l’inventaire complet. En 1 clic.
+Un clic. Le rapport s'ouvre dans un nouvel onglet.
+Internes. Externes. Liens vides. Tout est compté.
 
-🔗 Liens, un bookmarklet gratuit que j’ai créé, ouvre un rapport de tous les liens présents dans la page dans un nouvel onglet.
+1️⃣ Glissez « 🔗 Liens » dans vos favoris
+2️⃣ Ouvrez la page
+3️⃣ Cliquez : le rapport liste chaque lien et ses attributs
 
-Comment l’utiliser :
-1️⃣ Glissez le bouton « 🔗 Liens » dans votre barre de favoris (une seule fois)
-2️⃣ Ouvrez la page à analyser
-3️⃣ Cliquez sur le favori : le rapport s’ouvre avec le total des liens internes, externes, et sans URL ou invalides
+Un filtre isole les liens externes. Le nofollow sponsored saute aux yeux.
+« Copy all links » envoie l'inventaire dans votre tableur.
 
-Dans la vidéo :
-→ 2 liens sans URL (href vide ou absent) repérés tout de suite
-→ filtre « External » : la colonne Attributes montre que le lien partenaire est bien en nofollow sponsored
-→ « Copy all links » : l’inventaire part dans le tableur, ancre, URL, type d’URL, destination et attributs
+Zéro crawler. Zéro extension.
+Inspiré d'ExLinks de Liam Delahunty.
 
-⏱ Résultat : l’inventaire des liens d’une page en quelques secondes, sans crawler ni extension. Il n’y a plus qu’à trier et corriger.
+🔗 https://gaetan-alzieu.github.io/seo-geo-toolbox/#links-from
 
-Le rapport est généré dans votre navigateur, sans aucune requête vers les liens analysés. Outil inspiré du bookmarklet ExLinks de Liam Delahunty.
+Quel filtre vous sert le plus ?
 
-🔗 Installer l’outil (gratuit) : https://gaetan-alzieu.github.io/seo-geo-toolbox/#links-from
-
-Quel filtre vous servirait le plus : nofollow, liens externes ou liens vides ?
-
-#SEO #MaillageInterne #SEOTechnique #Bookmarklet
+#SEO #MaillageInterne #Bookmarklet

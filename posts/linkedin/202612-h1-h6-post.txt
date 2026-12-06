@@ -1,25 +1,18 @@
-Votre page a peut-être 2 H1… et personne ne l’a remarqué.
+Vous venez de publier une page.
+Vos titres sont-ils bien balisés ?
 
-Sur la page de démo de la vidéo, j’ai repéré les problèmes de titres en quelques secondes, sans ouvrir le code source.
+Un clic. Tous vos Hn s'affichent sur la page.
+Deux H1 ? Un H2 qui saute au H5 ? Vous le voyez en un coup d'œil.
 
-🔠 H1–H6, un bookmarklet gratuit que j’ai créé, affiche le niveau de chaque titre directement sur la page.
+1️⃣ Glissez « 🔠 H1–H6 » dans vos favoris
+2️⃣ Ouvrez la page
+3️⃣ Cliquez : chaque titre porte son étiquette [H1] [H2] [H3]
 
-Comment l’utiliser :
-1️⃣ Glissez le bouton « 🔠 H1–H6 » dans votre barre de favoris (une seule fois)
-2️⃣ Ouvrez la page à auditer
-3️⃣ Cliquez sur le favori : chaque titre est surligné et étiqueté [H1], [H2], [H3]…
+Pas d'inspecteur. Pas de code source. Pas d'extension.
+Les corrections partent au dev en 2 minutes.
 
-Ce qu’on repère tout de suite :
-→ un logo balisé en H1, en plus du vrai titre
-→ un niveau sauté (passage direct de H2 à H5)
-→ des titres de colonne latérale qui brouillent la structure
+🔗 https://gaetan-alzieu.github.io/seo-geo-toolbox/#h1-h6
 
-⏱ Résultat : 2 secondes au lieu de fouiller l’inspecteur titre par titre. Il ne reste qu’à envoyer les corrections au dev.
+Quelle erreur de Hn croisez-vous le plus ?
 
-Rechargez la page et les surlignages disparaissent. Aucune extension, aucune donnée envoyée.
-
-🔗 Installer l’outil (gratuit) : https://gaetan-alzieu.github.io/seo-geo-toolbox/#h1-h6
-
-Quelle est l’erreur de Hn que vous croisez le plus souvent ?
-
-#SEO #SEOTechnique #Bookmarklet #Accessibilité
+#SEO #SEOTechnique #Bookmarklet

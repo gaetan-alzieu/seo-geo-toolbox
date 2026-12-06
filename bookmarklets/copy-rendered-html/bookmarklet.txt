@@ -1,0 +1,1 @@
+javascript:(()=>{const t=document.documentElement.outerHTML;navigator.clipboard.writeText(t);alert('HTML rendu (DOM après JS) copié !');})();

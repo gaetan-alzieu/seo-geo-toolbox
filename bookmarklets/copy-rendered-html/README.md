@@ -1,10 +1,12 @@
-# Copy Rendered HTML
+# Copie HTML after JS load
 
 Copy the current rendered document’s outer HTML to the clipboard.
 
 ## Install
 
-Create a bookmark in a desktop browser. Copy the entire line from [bookmarklet.txt](bookmarklet.txt), including `javascript:`, into the bookmark’s URL field. Open the page you want to inspect and select the bookmark.
+[Open the installation page](https://gaetan-alzieu.github.io/seo-geo-toolbox/) and drag **Copie HTML after JS load** to your bookmarks bar.
+
+For manual installation, create a bookmark in a desktop browser. Copy the entire line from [bookmarklet.txt](bookmarklet.txt), including `javascript:`, into the bookmark’s URL field. Open the page you want to inspect and select the bookmark.
 
 ## Use
 

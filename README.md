@@ -6,20 +6,20 @@ Five browser bookmarklets for inspecting links, page HTML and heading structure.
 
 | Bookmarklet | What it does |
 | --- | --- |
-| [HTML After JS](https://gaetan-alzieu.github.io/seo-geo-toolbox/#html-after-js) | Copy the rendered HTML after JavaScript runs. |
-| [HTML Source](https://gaetan-alzieu.github.io/seo-geo-toolbox/#html-source) | Copy the HTML response from the server. |
-| [Links From](https://gaetan-alzieu.github.io/seo-geo-toolbox/#links-from) | Inspect, filter and export links from the current page. |
-| [H1-H6](https://gaetan-alzieu.github.io/seo-geo-toolbox/#h1-h6) | Show heading levels on the current page. |
-| [Find Links](https://gaetan-alzieu.github.io/seo-geo-toolbox/#find-links) | Highlight links by their visible or accessible text. |
+| [HTML rendu](https://gaetan-alzieu.github.io/seo-geo-toolbox/#html-after-js) | Copy the rendered HTML after JavaScript runs. |
+| [HTML source](https://gaetan-alzieu.github.io/seo-geo-toolbox/#html-source) | Copy the HTML response from the server. |
+| [Liens](https://gaetan-alzieu.github.io/seo-geo-toolbox/#links-from) | Inspect, filter and export links from the current page. |
+| [H1–H6](https://gaetan-alzieu.github.io/seo-geo-toolbox/#h1-h6) | Show heading levels on the current page. |
+| [Ancres](https://gaetan-alzieu.github.io/seo-geo-toolbox/#find-links) | Highlight links by their visible or accessible text. |
 
-## Links From
+## Liens
 
 A browser bookmarklet that opens a report of the links in the current page. Inspect the destination, see how each URL was written and copy the results into a spreadsheet.
 
 ### Install
 
 1. Download or open [links-from.bookmarklet.txt](links-from.bookmarklet.txt) and copy its entire line, including the `javascript:` prefix.
-2. Create a bookmark called **Links From** in your desktop browser and paste the line into the bookmark's URL field.
+2. Create a bookmark called **Liens** in your desktop browser and paste the line into the bookmark's URL field.
 3. Open an ordinary web page and click the bookmark. If the browser blocks the report tab, allow the pop-up and try again.
 
 ### Use the report
@@ -41,6 +41,6 @@ A confirmation shows how many links were copied. Use the search field and filter
 - **Destination** marks HTTP(S) links on the inspected page’s exact hostname as internal. Other hostnames, including subdomains, are external. Mail, telephone and other schemes are marked non-web.
 - **Attributes** groups rel tokens, target, hreflang, download, page section and repetitions in one column. Repetitions are counted by exact URL, including any query and fragment.
 
-Links From inspects links in the current document, including links in menus already present in the DOM. Iframe documents and shadow roots are outside its scope. The report makes no requests to destinations, and it measures URL and link attributes without checking HTTP status. The report stays in the browser. Data reaches Google Sheets when you paste it there.
+Liens inspects links in the current document, including links in menus already present in the DOM. Iframe documents and shadow roots are outside its scope. The report makes no requests to destinations, and it measures URL and link attributes without checking HTTP status. The report stays in the browser. Data reaches Google Sheets when you paste it there.
 
-See [links-from.js](links-from.js) for the readable source. Links From is an independent implementation inspired by Liam Delahunty's ExLinks bookmarklet.
+See [links-from.js](links-from.js) for the readable source. Liens is an independent implementation inspired by Liam Delahunty's ExLinks bookmarklet.

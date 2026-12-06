@@ -1,10 +1,10 @@
-# H1-H6
+# H1–H6
 
 Label and highlight HTML headings to inspect a page’s heading structure.
 
 ## Install
 
-[Open the installation page](https://gaetan-alzieu.github.io/seo-geo-toolbox/) and drag **H1-H6** to your bookmarks bar.
+[Open the installation page](https://gaetan-alzieu.github.io/seo-geo-toolbox/) and drag **H1–H6** to your bookmarks bar.
 
 For manual installation, create a bookmark in a desktop browser. Copy the entire line from [bookmarklet.txt](bookmarklet.txt), including `javascript:`, into the bookmark’s URL field. Open the page you want to inspect and select the bookmark.
 

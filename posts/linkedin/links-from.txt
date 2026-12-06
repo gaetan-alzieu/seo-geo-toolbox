@@ -7,7 +7,7 @@ Avant une refonte, une migration ou un audit de maillage, il faut l’inventaire
 Comment l’utiliser :
 1️⃣ Glissez le bouton « 🔗 Liens » dans votre barre de favoris (une seule fois)
 2️⃣ Ouvrez la page à analyser
-3️⃣ Cliquez sur le favori : le rapport s’ouvre avec le total des liens internes, externes et sans URL
+3️⃣ Cliquez sur le favori : le rapport s’ouvre avec le total des liens internes, externes, et sans URL ou invalides
 
 Dans la vidéo :
 → 2 liens sans URL (href vide ou absent) repérés tout de suite

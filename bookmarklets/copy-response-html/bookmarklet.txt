@@ -1,0 +1,1 @@
+javascript:(()=>{fetch(location.href).then(r=>r.text()).then(t=>{navigator.clipboard.writeText(t);alert('Source HTML d’origine copié !');});})();

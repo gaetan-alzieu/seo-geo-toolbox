@@ -9,7 +9,7 @@ Five free browser bookmarklets to inspect a page’s links, HTML and heading str
 | [🧩 HTML rendu](https://gaetan-alzieu.github.io/seo-geo-toolbox/#html-after-js) | Copy the rendered HTML, after JavaScript runs. | [html-rendu](bookmarklets/html-rendu/) |
 | [📄 HTML source](https://gaetan-alzieu.github.io/seo-geo-toolbox/#html-source) | Copy the HTML response sent by the server. | [html-source](bookmarklets/html-source/) |
 | [🔗 Liens](https://gaetan-alzieu.github.io/seo-geo-toolbox/#links-from) | List, filter and export every link on the page. | [liens](bookmarklets/liens/) |
-| [🔠 H1–H6](https://gaetan-alzieu.github.io/seo-geo-toolbox/#h1-h6) | Label and highlight every heading level on the page. | [h1-h6](bookmarklets/h1-h6/) |
+| [🔠 H1–H6](https://gaetan-alzieu.github.io/seo-geo-toolbox/#h1-h6) | Highlight every heading, then list them with their problems (P1, P2, P3) to copy into a ticket. | [h1-h6](bookmarklets/h1-h6/) |
 | [🔍 Ancres](https://gaetan-alzieu.github.io/seo-geo-toolbox/#find-links) | Find links from their anchor text, even in hidden menus. | [ancres](bookmarklets/ancres/) |
 
 The emoji at the start of each name stands in for an icon: browsers always show a generic icon for bookmarks that run JavaScript.
@@ -17,7 +17,7 @@ The emoji at the start of each name stands in for an icon: browsers always show 
 ## Repository layout
 
 - `index.html`: the installation page published with GitHub Pages.
-- `bookmarklets/<outil>/`: each tool’s documentation (`README.md`) and one-line bookmarklet (`bookmarklet.txt`). Liens also has its readable source (`source.js`).
+- `bookmarklets/<outil>/`: each tool’s documentation (`README.md`) and one-line bookmarklet (`bookmarklet.txt`). Liens and H1–H6 also have their readable source (`source.js`).
 - `posts/linkedin/`: the LinkedIn posts presenting each tool.
 
 ## Privacy

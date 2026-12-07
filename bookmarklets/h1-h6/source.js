@@ -67,8 +67,8 @@
     globalIssues.push({ priority: "P1", message: "Aucun H1 : la page doit avoir un H1 unique qui annonce son sujet." });
   } else if (h1s.length > 1) {
     globalIssues.push({ priority: "P1", message: h1s.length + " H1 alors que le H1 doit être unique." });
-    h1s.slice(1).forEach((heading) =>
-      add(heading, 1, "H1 en trop (" + h1s.length + " H1 sur la page) : à passer en H2 ou plus bas."));
+    h1s.forEach((heading, rank) =>
+      add(heading, 1, "H1 n°" + (rank + 1) + " sur " + h1s.length + " : un seul doit rester, les autres passent en H2 ou plus bas."));
   }
   if (h1s.length && h1s[0].index > 0) {
     const before = h1s[0].index;

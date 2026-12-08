@@ -55,7 +55,14 @@ var FC = {
 /* ============================== ENTRY POINTS ============================== */
 
 function onOpen() {
-  SpreadsheetApp.getUi().createMenu('4CAST')
+  var ui;
+  try { ui = SpreadsheetApp.getUi(); } catch (err) {
+    // Run from the Apps Script editor or from a standalone script: there is no sheet UI to put a menu in.
+    Logger.log('4CAST: no menu added. Reload the Google Sheet itself: the 4CAST menu appears there. ' +
+      'If it still does not, the script must be created from the Sheet (Extensions > Apps Script), not from script.google.com.');
+    return;
+  }
+  ui.createMenu('4CAST')
     .addItem('Refresh dashboard', 'fcRefresh')
     .addItem('Import active sheet (raw crawl or monthly tab)', 'fcImportActive')
     .addItem('Import all detected source sheets', 'fcImportAll')
@@ -86,19 +93,24 @@ function onEdit(e) {
   }
 }
 
+/** Alert in the Sheet, or in the execution log when run from the editor. */
+function fcAlert_(msg) {
+  try { SpreadsheetApp.getUi().alert(msg); } catch (err) { Logger.log(msg); }
+}
+
 function fcRefresh() { var ss = SpreadsheetApp.getActive(); fcSetup_(ss); fcRender_(ss, {}); }
 function fcSetup() { var ss = SpreadsheetApp.getActive(); fcSetup_(ss); fcRender_(ss, {}); }
 
 function fcImportActive() {
   var ss = SpreadsheetApp.getActive(), sh = ss.getActiveSheet();
   if ([FC.SH.data, FC.SH.config, FC.SH.scen, FC.SH.dash].indexOf(sh.getName()) >= 0) {
-    SpreadsheetApp.getUi().alert('Open the tab that holds the raw 4CAST export first, then run the import.');
+    fcAlert_('Open the tab that holds the raw 4CAST export first, then run the import.');
     return;
   }
   fcSetup_(ss);
   var res = fcImportSheets_(ss, [sh], false);
   fcRender_(ss, { month: res.latestMonth, brand: res.latestBrand, resetCompare: true });
-  SpreadsheetApp.getUi().alert(res.report);
+  fcAlert_(res.report);
 }
 
 function fcImportAll() {
@@ -108,7 +120,7 @@ function fcImportAll() {
   var sheets = ss.getSheets().filter(function (s) { return own.indexOf(s.getName()) < 0; });
   var res = fcImportSheets_(ss, sheets, true);
   fcRender_(ss, { month: res.latestMonth, brand: res.latestBrand, resetCompare: true });
-  SpreadsheetApp.getUi().alert(res.report);
+  fcAlert_(res.report);
 }
 
 function fcDeleteMonth() {

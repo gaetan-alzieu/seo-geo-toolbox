@@ -42,7 +42,7 @@ var FC = {
   CTL: { brand: [3, 2], month: [3, 4], cmp: [3, 6], scen: [3, 8], focus: [3, 10], mode: [3, 12] },
   CTL_LABELS: { brand: 'Brand', month: 'Month', cmp: 'Compare to', scen: 'Scenario', focus: 'Focus', mode: 'Heatmap' },
   SCEN_FIRST_ROW: 5,
-  SCEN_HDR: ['Active', 'Scenario', 'Release', 'Action / dev', 'Brand (blank = all)', 'Metric (or block)',
+  SCEN_HDR: ['Active', 'Scenario (one or several: Q1 2027, Fin 2027)', 'Release', 'Action / dev', 'Brand (blank = all)', 'Metric (or block)',
     'Countries (ALL · FR DE · BOTTOM 5 · TOP 3)', 'Exclude', 'Only if score ≥', 'Only if score <', 'Type', 'Value',
     'Status', 'Sites changed', 'Gain (brand pts)', 'Brand score after', 'Countries changed'],
   COL: {
@@ -187,17 +187,18 @@ function fcSeedConfig_(ss) {
     });
   }
   countries.push(['', 'UK', 'GB']);
-  var settings = [['Brand aggregation', 'URLS'], ['Default brand', 'GARNIER']];
+  var scopes = fcFindScopes_(ss);
+  var settings = [['Brand aggregation', 'URLS'], ['Default brand', scopes.length ? scopes[0][1] : '']];
 
   sh.getRange('A1').setValue('4CAST CONFIG — edit weights / blocks / aliases here; the dashboard updates by itself')
     .setFontWeight('bold').setFontSize(13);
   sh.getRange('A2').setValue('Weight: points of the 0-100 score (each block ≈ 100 / number of blocks). New metrics found by the importer are added at the bottom with weight 0: give them a weight. Raw names = other spellings found in exports (comma separated).')
     .setFontColor(FC.COL.muted);
-  var hdr = [['Metric', 'Block', 'Weight', 'Raw names (aliases)', 'Notes', '', 'Brand ID', 'Brand name', '',
+  var hdr = [['Metric', 'Block', 'Weight', 'Raw names (aliases)', 'Notes', '', 'Brand / division ID', 'Brand / division name', '',
     'Country ID', 'Country code', 'Aliases', '', 'Setting', 'Value']];
   sh.getRange(4, 1, 1, 15).setValues(hdr).setFontWeight('bold').setBackground(FC.COL.head).setFontColor(FC.COL.headFc);
   sh.getRange(5, 1, metrics.length, 4).setValues(metrics);
-  sh.getRange(5, 7, 1, 2).setValues([['1219', 'GARNIER']]);
+  if (scopes.length) sh.getRange(5, 7, scopes.length, 2).setValues(scopes);
   if (countries.length) sh.getRange(5, 10, countries.length, 3).setValues(countries);
   sh.getRange(5, 14, settings.length, 2).setValues(settings);
   sh.getRange(5, 15).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['URLS', 'EQUAL'], true).build());
@@ -296,9 +297,53 @@ function fcMonthFromText_(s) {
   return '';
 }
 
+/** Brand / division names already known (used only when 4C Config has no name for the id). */
+var FC_KNOWN_SCOPES = { '1219': 'GARNIER', 'div2': 'CPD' };
+
+/** "1219" -> "1219" (brand) · "div2" / "DIV 2" / "division 2" / "d2" -> "div2" (division). */
+function fcScopeId_(x) {
+  var t = String(x || '').trim().toLowerCase();
+  var m = t.match(/^d(?:iv(?:ision)?)?\s*[-_:#]?\s*(\d+)$/);
+  if (m) return 'div' + m[1];
+  return /^\d+$/.test(t) ? t : '';
+}
+
+/** Scope of a GeoSuite URL: brandSelected=1219 -> "1219", divisionSelected=2 -> "div2". */
+function fcScopeFromUrl_(u) {
+  var b = String(u).match(/[?&]brandSelected=(\d+)/), d = String(u).match(/[?&]divisionSelected=(\d+)/);
+  return b ? b[1] : d ? 'div' + d[1] : '';
+}
+
+function fcScopeDefaultName_(id) {
+  if (FC_KNOWN_SCOPES[id]) return FC_KNOWN_SCOPES[id];
+  return /^div/.test(id) ? 'DIVISION ' + id.slice(3) : 'BRAND ' + id;
+}
+
+function fcScopeName_(cfg, id) {
+  if (id) return cfg.brands[id] || fcScopeDefaultName_(id);
+  return cfg.defaultBrand || Object.keys(cfg.brands).map(function (k) { return cfg.brands[k]; })[0] || 'BRAND';
+}
+
+/** Brands / divisions present in the raw export tabs: [[id, name], ...] in tab order. */
+function fcFindScopes_(ss) {
+  var out = [], seen = {};
+  ss.getSheets().forEach(function (sh) {
+    if (/^4C /.test(sh.getName()) || sh.getLastRow() < 2) return;
+    var n = Math.min(sh.getLastRow(), 60), w = Math.min(sh.getLastColumn(), 30);
+    var v = sh.getRange(1, 1, n, w).getValues(), f = sh.getRange(1, 1, n, w).getFormulas();
+    for (var r = 0; r < n; r++) for (var c = 0; c < w; c++) {
+      var t = String(v[r][c]) + ' ' + String(f[r][c] || '');
+      if (t.indexOf('Selected=') < 0) continue;
+      var id = fcScopeFromUrl_(t);
+      if (id && !seen[id]) { seen[id] = true; out.push([id, fcScopeDefaultName_(id)]); }
+    }
+  });
+  return out;
+}
+
 function fcReadConfig_(ss) {
   var sh = ss.getSheetByName(FC.SH.config);
-  var cfg = { metrics: {}, order: [], alias: {}, brands: {}, ctryById: {}, ctryAlias: {}, settings: {}, lastMetricRow: 4, lastBrandRow: 4, lastCtryRow: 4 };
+  var cfg = { metrics: {}, order: [], alias: {}, brands: {}, ctryById: {}, idByCode: {}, ctryAlias: {}, settings: {}, lastMetricRow: 4, lastBrandRow: 4, lastCtryRow: 4 };
   if (!sh) return cfg;
   var last = Math.max(5, sh.getLastRow());
   var v = sh.getRange(1, 1, last, 15).getValues();
@@ -311,11 +356,15 @@ function fcReadConfig_(ss) {
       String(row[3]).split(/[,;|]/).forEach(function (a) { if (a.trim()) cfg.alias[fcNorm_(a)] = m; });
       cfg.lastMetricRow = r + 1;
     }
-    var bid = String(row[6]).trim();
-    if (bid) { cfg.brands[bid] = String(row[7]).trim() || ('Brand ' + bid); cfg.lastBrandRow = r + 1; }
+    var bids = String(row[6]).split(/[,;|]/).map(fcScopeId_).filter(String);
+    if (bids.length) {
+      bids.forEach(function (id) { cfg.brands[id] = String(row[7]).trim() || fcScopeDefaultName_(id); });
+      cfg.lastBrandRow = r + 1;
+    }
     var cid = String(row[9]).trim(), code = String(row[10]).trim().toUpperCase();
     if (code) {
       if (cid && !cfg.ctryById[cid]) cfg.ctryById[cid] = code;
+      if (cid && !cfg.idByCode[code]) cfg.idByCode[code] = cid;
       String(row[11]).split(/[,;|\s]+/).forEach(function (a) { a = a.trim().toUpperCase(); if (a) cfg.ctryAlias[a] = code; });
       cfg.lastCtryRow = r + 1;
     }
@@ -335,10 +384,13 @@ function fcReadData_(ss) {
   for (var i = 0; i < v.length; i++) {
     var r = v[i], month = fcMonthKey_(r[0]), brand = String(r[1]).trim(), ctry = String(r[2]).trim(),
       type = String(r[3]).trim(), key = String(r[4]).trim(), val = r[6];
-    if (!month || !brand || !ctry || typeof val !== 'number' || isNaN(val)) continue;
+    if (!month || !brand || !ctry) continue;
+    var isLink = type === 'LINK' && /^https?:/i.test(String(val));
+    if (!isLink && (typeof val !== 'number' || isNaN(val))) continue;
     var b = db.brands[brand] || (db.brands[brand] = {});
     var mo = b[month] || (b[month] = {});
-    var c = mo[ctry] || (mo[ctry] = { code: ctry, metrics: {}, blocks: {}, overall: null, urls: null });
+    var c = mo[ctry] || (mo[ctry] = { code: ctry, metrics: {}, blocks: {}, overall: null, urls: null, links: {} });
+    if (isLink) { c.links[key] = String(val); continue; }
     if (type === 'METRIC') { c.metrics[key] = val; if (r[5]) db.metricBlock[key] = String(r[5]).trim(); }
     else if (type === 'BLOCK') c.blocks[key] = val;
     else if (type === 'OVERALL') c.overall = val;
@@ -406,7 +458,7 @@ function fcParseRaw_(sh, cfg) {
     if (!m) continue;
     if (/[?&]countrySelected=[^&#]*(,|%2C)/i.test(u)) continue; // multi-country aggregates (e.g. "Top 10")
     var q = function (k) { var mm = u.match(new RegExp('[?&]' + k + '=([^&#]+)')); return mm ? decodeURIComponent(mm[1]) : ''; };
-    rows.push({ r: r, page: m[1].toLowerCase(), cid: q('countrySelected'), bid: q('brandSelected'),
+    rows.push({ r: r, u: u.replace(/[?&]_rsc=[^&#]*/, ''), page: m[1].toLowerCase(), cid: q('countrySelected'), bid: fcScopeFromUrl_(u),
       month: fcMonthKey_(q('monthSelected') || q('startDateSelected') || q('dateSelected')) });
   }
   if (!rows.length) return null;
@@ -445,11 +497,7 @@ function fcParseRaw_(sh, cfg) {
   if (!cols.length) return null;
   var scale = scoreMax <= 1.0001 ? 100 : 1;
   var fallbackMonth = fcMonthFromText_(sh.getName());
-  var brandName = function (bid) {
-    if (bid && cfg.brands[bid]) return cfg.brands[bid];
-    if (bid) return 'BRAND ' + bid;
-    return cfg.defaultBrand || Object.keys(cfg.brands).map(function (k) { return cfg.brands[k]; })[0] || 'BRAND';
-  };
+  var brandName = function (bid) { return fcScopeName_(cfg, bid); };
   var out = { kind: 'raw', name: sh.getName(), entries: [], keys: {}, countByKey: {}, newBrands: {}, newCountries: {}, metricBlocks: {}, unknown: {} };
   var seen = {}, blocksAcc = {}, stamp = new Date();
   rows.forEach(function (o) {
@@ -460,6 +508,8 @@ function fcParseRaw_(sh, cfg) {
     if (o.cid && !cfg.ctryById[o.cid] && /^[A-Z]{2,3}$/.test(o.code)) out.newCountries[o.cid] = o.code;
     if (o.cid && o.code === 'C' + o.cid) out.unknown[o.cid] = 1;
     var block = fcBlockForPage_(o.page);
+    var lk = month + '|' + brand + '|' + o.code + '|LINK|' + o.page;
+    if (!seen[lk]) { seen[lk] = true; out.entries.push([month, brand, o.code, 'LINK', o.page, '', o.u, out.name, stamp]); }
     cols.forEach(function (c) {
       var x = v[o.r][c.i];
       if (typeof x !== 'number') return;
@@ -514,12 +564,12 @@ function fcParseWide_(sh, cfg) {
   for (var r2 = hr + 1; r2 < Math.min(v.length, hr + 40) && !month; r2++) {
     for (var k = 0; k < cc.length; k++) {
       var fx = f[r2][cc[k].c], mm = fx && fx.match(/monthSelected=(\d{4}-\d{2})/);
-      if (mm) { month = mm[1]; bid = ((fx.match(/brandSelected=(\d+)/) || [])[1]) || ''; break; }
+      if (mm) { month = mm[1]; bid = fcScopeFromUrl_(fx); break; }
     }
   }
   month = month || fcMonthFromText_(sh.getName()) || fcMonthFromText_(v[0][0]);
   if (!month) return null;
-  var brand = (bid && cfg.brands[bid]) || (bid ? 'BRAND ' + bid : (cfg.defaultBrand || Object.keys(cfg.brands).map(function (x) { return cfg.brands[x]; })[0] || 'BRAND'));
+  var brand = fcScopeName_(cfg, bid);
   var lines = [], blank = 0, scoreMax = 0;
   for (var r3 = hr + 1; r3 < Math.min(v.length, hr + 80); r3++) {
     var label = String(v[r3][mc]).replace(/\s+/g, ' ').trim();
@@ -530,17 +580,23 @@ function fcParseWide_(sh, cfg) {
     var vals = cc.map(function (o) { var x = v[r3][o.c]; return typeof x === 'number' ? x : (x !== '' && !isNaN(Number(x)) ? Number(x) : null); });
     if (vals.every(function (x) { return x === null; })) continue;
     if (type === 'METRIC') vals.forEach(function (x) { if (x !== null) scoreMax = Math.max(scoreMax, x); });
-    lines.push({ label: label, type: type, block: bc >= 0 ? String(v[r3][bc]).trim() : '', vals: vals });
+    lines.push({ r: r3, label: label, type: type, block: bc >= 0 ? String(v[r3][bc]).trim() : '', vals: vals });
   }
   if (!lines.some(function (l) { return l.type === 'METRIC'; })) return null;
   var scale = scoreMax <= 1.0001 ? 100 : 1, stamp = new Date();
-  var out = { kind: 'wide', name: sh.getName(), entries: [], keys: {}, countByKey: {}, newBrands: {}, newCountries: {}, metricBlocks: {} };
+  var out = { kind: 'wide', name: sh.getName(), entries: [], keys: {}, countByKey: {}, newBrands: {}, newCountries: {}, metricBlocks: {}, _lk: {} };
   if (bid && !cfg.brands[bid]) out.newBrands[bid] = brand;
   lines.forEach(function (l) {
     var key = l.type === 'URLS' ? 'Number of URLs' : l.type === 'OVERALL' ? 'Overall' : l.type === 'BLOCK' ? fcCanonBlock_(l.label) : (cfg.alias[fcNorm_(l.label)] || l.label);
     var blk = '';
     if (l.type === 'METRIC') { blk = (cfg.metrics[key] && cfg.metrics[key].block) || l.block || 'Other'; out.metricBlocks[key] = blk; }
     l.vals.forEach(function (x, j) {
+      var fx = f[l.r] ? f[l.r][cc[j].c] : '', um = fx && fx.match(/HYPERLINK\(\s*"([^"]+)"/i);
+      if (um) {
+        var pg = (um[1].match(/\/analytics\/([a-z0-9-]+)\?/i) || [])[1];
+        var lk = cc[j].code + '|' + pg;
+        if (pg && !out._lk[lk]) { out._lk[lk] = 1; out.entries.push([month, brand, cc[j].code, 'LINK', pg.toLowerCase(), '', um[1], out.name, stamp]); }
+      }
       if (x === null) return;
       if (l.type === 'METRIC') x = x * scale;
       out.entries.push([month, brand, cc[j].code, l.type, key, blk, Math.round(x * 10000) / 10000, out.name, stamp]);
@@ -604,7 +660,7 @@ function fcWriteEntries_(ss, entries, replaceKeys) {
   var old = last > 1 ? sh.getRange(2, 1, last - 1, n).getValues() : [];
   old = old.filter(function (r) { return !drop[fcMonthKey_(r[0]) + '|' + String(r[1]).trim()]; })
     .map(function (r) { r[0] = fcMonthKey_(r[0]); return r; });
-  var tOrder = { OVERALL: 0, URLS: 1, BLOCK: 2, METRIC: 3 };
+  var tOrder = { OVERALL: 0, URLS: 1, BLOCK: 2, METRIC: 3, LINK: 4 };
   var all = old.concat(entries).sort(function (a, b) {
     return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : a[2] < b[2] ? -1 : a[2] > b[2] ? 1 :
       (tOrder[a[3]] - tOrder[b[3]]) || (a[4] < b[4] ? -1 : a[4] > b[4] ? 1 : 0);
@@ -613,6 +669,7 @@ function fcWriteEntries_(ss, entries, replaceKeys) {
   if (!all.length) return;
   if (sh.getMaxRows() < all.length + 1) sh.insertRowsAfter(sh.getMaxRows(), all.length + 1 - sh.getMaxRows());
   sh.getRange(2, 1, all.length, 1).setNumberFormat('@');
+  sh.getRange(2, 8, all.length, 1).setNumberFormat('@');
   sh.getRange(2, 1, all.length, n).setValues(all);
 }
 
@@ -648,12 +705,12 @@ function fcProject_(cfg, db, c, vals) {
     var off = c.blocks[b], bb = base.blocks[b], sb = sim.blocks[b];
     var before = typeof off === 'number' ? off : (bb === undefined ? null : bb);
     var after = before;
-    if (before !== null && bb !== undefined && sb !== undefined) after = before + sb - bb;
+    if (before !== null && bb !== undefined && sb !== undefined) after = Math.min(100, Math.max(0, before + sb - bb));
     res.blocksBefore[b] = before; res.blocks[b] = after;
   });
   res.before = typeof c.overall === 'number' ? c.overall : base.overall;
   res.overall = res.before;
-  if (res.before !== null && base.overall !== null && sim.overall !== null) res.overall = res.before + sim.overall - base.overall;
+  if (res.before !== null && base.overall !== null && sim.overall !== null) res.overall = Math.min(100, Math.max(0, res.before + sim.overall - base.overall));
   return res;
 }
 
@@ -695,8 +752,25 @@ function fcReadScenarios_(ss) {
   return v.map(function (r, i) {
     return { row: FC.SCEN_FIRST_ROW + i, active: r[0] === true, scen: String(r[1]).trim(), release: String(r[2]).trim(),
       label: String(r[3]).trim(), brand: String(r[4]).trim(), metric: String(r[5]).trim(), countries: String(r[6]).trim(),
-      exclude: String(r[7]).trim(), ge: r[8], lt: r[9], type: String(r[10]).trim().toUpperCase(), value: r[11] };
+      exclude: String(r[7]).trim(), ge: r[8], lt: r[9], type: String(r[10]).trim().toUpperCase(), value: r[11],
+      scens: String(r[1]).split(/[,;|]/).map(function (x) { return x.trim(); }).filter(String) };
   });
+}
+
+/** Plain-language explanation of what a scenario line did (shown in the Status column). */
+function fcWhy_(nChanged, w, ge, lt, target, nMetrics) {
+  var f = function (x) { return (Math.round(x * 10) / 10).toString(); };
+  var parts = [];
+  var range = (ge !== null && !isNaN(ge) ? '≥ ' + f(ge) : '') + (ge !== null && !isNaN(ge) && lt !== null && !isNaN(lt) ? ' and ' : '') + (lt !== null && !isNaN(lt) ? '< ' + f(lt) : '');
+  if (w.below) parts.push(w.below + ' below the "Only if" range (' + range + ')');
+  if (w.above) parts.push(w.above + ' above the "Only if" range (' + range + ')');
+  if (w.done) parts.push(w.done + ' already at or above ' + (target !== null && target !== undefined ? f(target) : 'the target'));
+  if (w.noData) parts.push(w.noData + ' without data');
+  var head = nChanged ? '✔ ' + nChanged + ' site' + (nChanged > 1 ? 's' : '') + ' raised' : '✖ no site changed';
+  var tail = parts.length ? ' — of ' + w.scope + ' sites in scope' + (nMetrics > 1 ? ' × ' + nMetrics + ' metrics' : '') + ': ' + parts.join(', ') : '';
+  if (!nChanged && w.lo !== null && (w.below || w.above)) tail += ' (scores in scope: ' + f(w.lo) + ' → ' + f(w.hi) + ')';
+  if (!w.scope) tail = ' — no country in scope (check Countries / Exclude)';
+  return head + tail;
 }
 
 function fcCodesFrom_(cfg, txt) {
@@ -718,7 +792,7 @@ function fcSimulate_(cfg, db, cur, codes, metricsAll, blocksOf, scenarios, brand
     if (!s.metric && !s.label) return;
     if (!s.active) { st.status = 'inactive'; return; }
     if (scenName === FC.NO_SCEN) { st.status = 'not in selected scenario'; return; }
-    if (scenName !== FC.ALL_ACTIVE && s.scen !== scenName) { st.status = 'not in selected scenario'; return; }
+    if (scenName !== FC.ALL_ACTIVE && s.scens.indexOf(scenName) < 0) { st.status = 'not in selected scenario'; return; }
     if (s.brand && s.brand.toUpperCase() !== brand.toUpperCase()) { st.status = 'other brand'; return; }
     var metrics = metricsAll.indexOf(s.metric) >= 0 ? [s.metric] : (blocksOf[s.metric] || []);
     if (!metrics.length) {
@@ -750,17 +824,20 @@ function fcSimulate_(cfg, db, cur, codes, metricsAll, blocksOf, scenarios, brand
     var ex = fcCodesFrom_(cfg, s.exclude);
     scope = scope.filter(function (cd) { return ex.indexOf(cd) < 0; });
     var ge = s.ge === '' || s.ge === null ? null : Number(s.ge), lt = s.lt === '' || s.lt === null ? null : Number(s.lt);
-    var changedCodes = {};
+    var changedCodes = {}, why = { scope: scope.length, noData: 0, below: 0, above: 0, done: 0, lo: null, hi: null }, tgtSeen = null;
     metrics.forEach(function (m) {
       var target = null;
       if (s.type === 'MATCH COUNTRY') target = cur[refCode].metrics[m];
       if (s.type === 'PERCENTILE') target = fcPercentile_(codes.map(function (cd) { return cur[cd].metrics[m]; }), val);
       if ((s.type === 'MATCH COUNTRY' || s.type === 'PERCENTILE') && typeof target !== 'number') return;
+      tgtSeen = target !== null ? target : (s.type === 'FLOOR' || s.type === 'SET' ? val : null);
       scope.forEach(function (cd) {
         var b = state[cd][m];
-        if (typeof b !== 'number') return;
-        if (ge !== null && !isNaN(ge) && b < ge) return;
-        if (lt !== null && !isNaN(lt) && !(b < lt)) return;
+        if (typeof b !== 'number') { why.noData++; return; }
+        if (why.lo === null || b < why.lo) why.lo = b;
+        if (why.hi === null || b > why.hi) why.hi = b;
+        if (ge !== null && !isNaN(ge) && b < ge) { why.below++; return; }
+        if (lt !== null && !isNaN(lt) && !(b < lt)) { why.above++; return; }
         var nv;
         switch (s.type) {
           case 'FLOOR': nv = Math.max(b, val); break;
@@ -770,7 +847,7 @@ function fcSimulate_(cfg, db, cur, codes, metricsAll, blocksOf, scenarios, brand
           default: nv = Math.max(b, target);
         }
         nv = Math.min(100, Math.max(0, nv));
-        if (Math.abs(nv - b) < 0.005) return;
+        if (Math.abs(nv - b) < 0.005) { why.done++; return; }
         state[cd][m] = nv;
         changedCodes[cd] = true;
         var key = cd + '|' + m;
@@ -780,7 +857,7 @@ function fcSimulate_(cfg, db, cur, codes, metricsAll, blocksOf, scenarios, brand
     st.changed = Object.keys(changedCodes);
     var after = fcBrandScore_(cfg, db, cur, codes, state);
     st.gain = after - score; st.after = after; score = after;
-    st.status = st.changed.length ? 'applied' : 'no site matched';
+    st.status = fcWhy_(st.changed.length, why, ge, lt, tgtSeen, metrics.length);
     st.idx = steps.length + 1;
     steps.push(st);
   });
@@ -860,6 +937,7 @@ Canvas_.prototype.style = function (key, r, c, nr, nc) {
 
 function fcCol_(n) { var s = ''; while (n > 0) { var m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
 function fcA1_(r, c, nr, nc) { nr = nr || 1; nc = nc || 1; return fcCol_(c) + r + (nr > 1 || nc > 1 ? ':' + fcCol_(c + nc - 1) + (r + nr - 1) : ''); }
+function fcR1_(x) { return typeof x === 'number' && !isNaN(x) ? (Math.round(x * 10) / 10).toFixed(1) : ''; }
 function fcR2_(x) { return typeof x === 'number' && !isNaN(x) ? Math.round(x * 100) / 100 : ''; }
 function fcD_(a, b) { return typeof a === 'number' && typeof b === 'number' ? fcR2_(a - b) : ''; }
 
@@ -878,9 +956,9 @@ var FC_STYLES = {
   label: { bold: true },
   muted: { fc: FC.COL.muted },
   changed: { bold: true, fc: FC.COL.changed, border: true },
-  num: { nf: '0.00', align: 'center' },
+  num: { nf: '0.0', align: 'center' },
   int: { nf: '#,##0', align: 'center' },
-  delta: { nf: '+0.00;-0.00;0.00', align: 'center' },
+  delta: { nf: '+0.0;-0.0;0.0', align: 'center' },
   pct: { nf: '0%', align: 'center' },
   center: { align: 'center' }
 };
@@ -906,7 +984,7 @@ function fcRender_(ss, opts) {
   if (opts.resetCompare || !(cmp === FC.NO_CMP || (db.brands[brand][cmp] && cmp !== month))) cmp = prev.length ? prev[prev.length - 1] : FC.NO_CMP;
   var scenarios = fcReadScenarios_(ss);
   var scenNames = [];
-  scenarios.forEach(function (s) { if (s.scen && scenNames.indexOf(s.scen) < 0) scenNames.push(s.scen); });
+  scenarios.forEach(function (s) { s.scens.forEach(function (n) { if (scenNames.indexOf(n) < 0) scenNames.push(n); }); });
   var scen = ctl.scen === FC.NO_SCEN || ctl.scen === FC.ALL_ACTIVE || scenNames.indexOf(ctl.scen) >= 0 ? ctl.scen : FC.ALL_ACTIVE;
   var mode = FC.MODES.indexOf(ctl.mode) >= 0 ? ctl.mode : 'BEFORE';
 
@@ -929,6 +1007,14 @@ function fcRender_(ss, opts) {
 
   // ---- simulation
   var sim = fcSimulate_(cfg, db, cur, codes, metrics, blocksOf, scenarios, brand, scen);
+  // every scenario that has active lines for this brand is also simulated (comparison table + per-line results)
+  var activeNames = [];
+  scenarios.forEach(function (s) {
+    if (s.active && (!s.brand || s.brand.toUpperCase() === brand.toUpperCase())) s.scens.forEach(function (n) { if (activeNames.indexOf(n) < 0) activeNames.push(n); });
+  });
+  var simsByName = {};
+  activeNames.forEach(function (n) { simsByName[n] = n === scen ? sim : fcSimulate_(cfg, db, cur, codes, metrics, blocksOf, scenarios, brand, n); });
+  var simAll = scen === FC.ALL_ACTIVE ? sim : fcSimulate_(cfg, db, cur, codes, metrics, blocksOf, scenarios, brand, FC.ALL_ACTIVE);
   var proj = {};
   codes.forEach(function (cd) { proj[cd] = fcProject_(cfg, db, cur[cd], sim.state[cd]); });
   var rankBefore = codes.slice(), rankAfter = codes.slice().sort(function (a, b) { return (proj[b].overall || 0) - (proj[a].overall || 0); });
@@ -967,10 +1053,10 @@ function fcRender_(ss, opts) {
     [(F ? F : brand) + ' — 4CAST score', fcR2_(kBefore), month, 'num'],
     ['Projected after plan', fcR2_(kAfter), scen, 'num'],
     ['Plan gain (pts)', fcD_(kAfter, kBefore), sim.steps.filter(function (s) { return s.changed.length; }).length + ' actions applied', 'delta'],
-    ['vs ' + (cmp === FC.NO_CMP ? 'previous month' : cmp), fcD_(kBefore, kCmp), cmp === FC.NO_CMP ? 'no comparison' : 'was ' + fcR2_(kCmp), 'delta'],
+    ['vs ' + (cmp === FC.NO_CMP ? 'previous month' : cmp), fcD_(kBefore, kCmp), cmp === FC.NO_CMP ? 'no comparison' : 'was ' + fcR1_(kCmp), 'delta'],
     F ? ['Rank (now → after)', (rankBefore.indexOf(F) + 1) + ' → ' + (rankAfter.indexOf(F) + 1), 'of ' + codes.length + ' countries', 'center']
       : ['Countries · URLs', codes.length, Math.round(B.urls).toLocaleString() + ' URLs', 'int'],
-    ['Model accuracy', mae === null ? 'n/a' : '±' + mae.toFixed(2), 'mean gap model vs official', 'center']
+    ['Model accuracy', mae === null ? 'n/a' : '±' + mae.toFixed(1), 'mean gap model vs official', 'center']
   ];
   tiles.forEach(function (t, i) {
     var c = 2 + i * 2;
@@ -981,6 +1067,7 @@ function fcRender_(ss, opts) {
     if (t[3] === 'delta') cv.cf.push({ kind: 'delta', a1: fcA1_(6, c) });
   });
 
+  var link = fcLinker_(cfg, brand, month, cur);
   var r = 9;
   // ---- SECTION 1: before / after by country
   cv.put(r, 1, 'BEFORE / AFTER BY COUNTRY — ' + month + (cmp !== FC.NO_CMP ? ' vs ' + cmp : '') + ' · scenario: ' + scen);
@@ -1010,9 +1097,9 @@ function fcRender_(ss, opts) {
     var hist = months.filter(function (m) { return m <= month; }).map(function (m) {
       var x = db.brands[brand][m][cd]; return x ? fcProject_(cfg, db, x, x.metrics).before : null;
     });
-    var line = [cd, c.urls === null ? '' : c.urls, fcR2_(o), fcR2_(p.before), fcD_(p.before, o), fcR2_(p.overall), fcD_(p.overall, p.before),
+    var line = [cd, c.urls === null ? '' : c.urls, fcR2_(o), fcLink_(link(cd, null), fcR2_(p.before)), fcD_(p.before, o), fcR2_(p.overall), fcD_(p.overall, p.before),
       rankBefore.indexOf(cd) + 1, rankAfter.indexOf(cd) + 1];
-    blockList.forEach(function (b) { line.push(fcR2_(p.blocksBefore[b]), fcR2_(p.blocks[b])); });
+    blockList.forEach(function (b) { line.push(fcLink_(link(cd, b), fcR2_(p.blocksBefore[b])), fcR2_(p.blocks[b])); });
     line.push(fcSpark_(hist));
     cv.row(r, 1, line);
     if (cd === F) cv.style('focusRow', r, 1, 1, line.length);
@@ -1029,6 +1116,45 @@ function fcRender_(ss, opts) {
     { kind: 'score', a1: fcA1_(first1, 10, n1, blockList.length * 2) },
     { kind: 'delta', a1: fcA1_(first1, 5, n1, 1) }, { kind: 'delta', a1: fcA1_(first1, 7, n1, 1) });
   r++;
+
+  // ---- SECTION 1b: scenarios side by side, all starting from the selected month
+  if (activeNames.length) {
+    var cmpNames = activeNames.slice(0, 8), cp = {};
+    cmpNames.forEach(function (n) {
+      var sm = simsByName[n], o = {};
+      codes.forEach(function (cd) { o[cd] = fcProject_(cfg, db, cur[cd], sm.state[cd]).overall; });
+      var rk = codes.slice().sort(function (a, b) { return (o[b] || 0) - (o[a] || 0); });
+      cp[n] = { o: o, rank: rk, brand: fcAgg_(cfg, codes.map(function (cd) { return { v: o[cd], u: cur[cd].urls }; })),
+        n: sm.steps.filter(function (x) { return x.changed.length; }).length };
+    });
+    cv.put(r, 1, 'SCENARIOS COMPARED — all starting from ' + month + ' · one block of 3 columns per scenario (lines can belong to several scenarios: "Q1 2027, Fin 2027")');
+    cv.style('section', r, 1, 1, 3 + cmpNames.length * 3); r++;
+    var hS = ['Country', 'URLs', month + ' (now)'];
+    cmpNames.forEach(function (n) { hS.push(n + ' — score (' + cp[n].n + ' actions)', n + ' — gain', n + ' — rank'); });
+    cv.row(r, 1, hS); cv.style('th', r, 1, 1, hS.length); r++;
+    var firstS = r;
+    var rowS = ['★ ' + brand + ' (all sites)', B.urls, fcR2_(B.before)];
+    cmpNames.forEach(function (n) { rowS.push(fcR2_(cp[n].brand), fcD_(cp[n].brand, B.before), ''); });
+    cv.row(r, 1, rowS); cv.style('brandRow', r, 1, 1, rowS.length); r++;
+    codes.forEach(function (cd) {
+      var line = [cd, cur[cd].urls === null ? '' : cur[cd].urls, fcLink_(link(cd, null), fcR2_(proj[cd].before))];
+      cmpNames.forEach(function (n) {
+        line.push(fcR2_(cp[n].o[cd]), fcD_(cp[n].o[cd], proj[cd].before), (rankBefore.indexOf(cd) + 1) + ' → ' + (cp[n].rank.indexOf(cd) + 1));
+      });
+      cv.row(r, 1, line);
+      if (cd === F) cv.style('focusRow', r, 1, 1, line.length);
+      r++;
+    });
+    var nS = r - firstS;
+    cv.style('label', firstS, 1, nS, 1); cv.style('int', firstS, 2, nS, 1); cv.style('num', firstS, 3, nS, 1);
+    cv.cf.push({ kind: 'score', a1: fcA1_(firstS, 3, nS, 1) });
+    cmpNames.forEach(function (n, k) {
+      var c0 = 4 + k * 3;
+      cv.style('num', firstS, c0, nS, 1); cv.style('delta', firstS, c0 + 1, nS, 1); cv.style('center', firstS, c0 + 2, nS, 1);
+      cv.cf.push({ kind: 'score', a1: fcA1_(firstS, c0, nS, 1) }, { kind: 'delta', a1: fcA1_(firstS, c0 + 1, nS, 1) });
+    });
+    r++;
+  }
 
   // ---- SECTION 2: metric detail (brand or focus country)
   var who = F || brand + ' (URL-weighted)';
@@ -1068,9 +1194,9 @@ function fcRender_(ss, opts) {
     var vals = codes.map(function (cd) { return [cd, cur[cd].metrics[m]]; }).filter(function (x) { return typeof x[1] === 'number'; })
       .sort(function (a, b) { return b[1] - a[1]; });
     var med = fcPercentile_(vals.map(function (x) { return x[1]; }), 50);
-    cv.row(r, 1, [m, meta.block.replace(/ Score$/, ''), meta.weight, fcR2_(valOld), fcR2_(valNow), fcD_(valNow, valOld), fcR2_(valAfter),
+    cv.row(r, 1, [m, meta.block.replace(/ Score$/, ''), meta.weight, fcR2_(valOld), F ? fcLink_(link(F, meta.block), fcR2_(valNow)) : fcR2_(valNow), fcD_(valNow, valOld), fcR2_(valAfter),
       fcD_(valAfter, valNow), fcR2_(gainM), fcR2_(pot), fcR2_(med),
-      vals.length ? vals[0][0] + ' ' + fcR2_(vals[0][1]) : '', vals.length ? vals[vals.length - 1][0] + ' ' + fcR2_(vals[vals.length - 1][1]) : '',
+      vals.length ? vals[0][0] + ' ' + fcR1_(vals[0][1]) : '', vals.length ? vals[vals.length - 1][0] + ' ' + fcR1_(vals[vals.length - 1][1]) : '',
       F ? (sim.state[F][m] !== cur[F].metrics[m] ? 'yes' : '') : nChanged]);
     if (!(meta.weight > 0)) cv.style('muted', r, 1, 1, 14);
     r++;
@@ -1089,7 +1215,7 @@ function fcRender_(ss, opts) {
 
   // ---- SECTION 3: heatmap
   cv.put(r, 1, 'HEATMAP — ' + mode + (mode === 'VS COMPARE MONTH' ? ' (' + month + ' − ' + cmp + ')' : '') +
-    (mode === 'AFTER' ? ' · bold blue = changed by the plan (see notes)' : '') + ' · countries ranked by score');
+    (mode === 'AFTER' ? ' · bold blue = changed by the plan (see notes)' : '') + ' · countries ranked by score · click a score to open its GeoSuite page');
   cv.style('section', r, 1, 1, 4 + codes.length); r++;
   var h3 = ['Metric', 'Block', 'Weight', '★ ' + brand].concat(codes);
   cv.row(r, 1, h3); cv.style('th', r, 1, 1, h3.length); r++;
@@ -1123,17 +1249,17 @@ function fcRender_(ss, opts) {
   var urlRow = ['Number of URLs', '', '', B.urls].concat(codes.map(function (cd) { return cur[cd].urls === null ? '' : cur[cd].urls; }));
   cv.row(r, 1, urlRow); cv.style('int', r, 4, 1, codes.length + 1); cv.style('muted', r, 1, 1, urlRow.length);
   notes.push(urlRow.map(function () { return ''; })); r++;
-  var scoreRow = ['4CAST SCORE', '', '', brandCell(null)].concat(codes.map(function (cd) { return cell(cd, null); }));
+  var scoreRow = ['4CAST SCORE', '', '', brandCell(null)].concat(codes.map(function (cd) { return fcLink_(link(cd, null), cell(cd, null)); }));
   cv.row(r, 1, scoreRow); cv.style('brandRow', r, 1, 1, scoreRow.length);
   notes.push(scoreRow.map(function () { return ''; })); r++;
   metrics.forEach(function (m) {
     var meta = fcMeta_(cfg, db, m);
     var line = [m, meta.block.replace(/ Score$/, ''), meta.weight, brandCell(m)], nl = ['', '', '', ''];
     codes.forEach(function (cd, j) {
-      line.push(cell(cd, m));
+      line.push(fcLink_(link(cd, meta.block), cell(cd, m)));
       var ch = sim.changes[cd + '|' + m], note = '';
       if (ch && (mode === 'AFTER' || mode === 'GAIN')) {
-        note = 'Before ' + fcR2_(ch[0].b) + ' → after ' + fcR2_(ch[ch.length - 1].a) + '\n' +
+        note = 'Before ' + fcR1_(ch[0].b) + ' → after ' + fcR1_(ch[ch.length - 1].a) + '\n' +
           ch.map(function (x) { return '#' + x.step + ' ' + x.label; }).join('\n');
         cv.style('changed', r, 5 + j, 1, 1);
       }
@@ -1227,7 +1353,33 @@ function fcRender_(ss, opts) {
     brands: brands, months: months.slice().reverse(), cmp: [FC.NO_CMP].concat(months.filter(function (m) { return m !== month; }).reverse()),
     scen: [FC.ALL_ACTIVE, FC.NO_SCEN].concat(scenNames), focus: [FC.ALL].concat(codes.slice().sort()), mode: FC.MODES
   });
-  fcWriteScenarioResults_(ss, sim, brand, month, scen, metrics.concat(blockList));
+  fcWriteScenarioResults_(ss, { sim: sim, byName: simsByName, all: simAll }, brand, month, scen, metrics.concat(blockList));
+}
+
+/** Builds the GeoSuite report URL of a country / page (setting "Link template" in 4C Config). */
+function fcLinker_(cfg, brand, month, cur) {
+  var tpl = String(cfg.settings['Link template'] || 'https://geosuite.e-loreal.com/website-excellence/analytics/{page}?countrySelected={country}&{scope}&monthSelected={month}-01');
+  var bid = '';
+  Object.keys(cfg.brands).forEach(function (id) { if (!bid && cfg.brands[id] === brand) bid = id; });
+  if (!bid) { var mb = String(brand).match(/^(BRAND|DIVISION) (\d+)$/i); if (mb) bid = (/^D/i.test(mb[1]) ? 'div' : '') + mb[2]; }
+  var isDiv = /^div/.test(bid), num = bid.replace(/^div/, '');
+  var scopeParam = isDiv ? 'divisionSelected=' + num : 'brandSelected=' + num;
+  return function (code, block) {
+    var page = block ? String(block).split(' ')[0].toLowerCase() : '4cast';
+    if (page === 'other' || page === 'overall') page = '4cast';
+    var c = cur && cur[code];
+    if (c && c.links && Object.keys(c.links).length) return c.links[page] || c.links['4cast'] || '';
+    var cid = cfg.idByCode[code] || (String(code).match(/^C(\d+)$/) || [])[1];
+    if (!cid || !bid) return '';
+    var url = tpl.replace('{page}', page).replace('{country}', cid).replace('{scope}', scopeParam).replace('{month}', month);
+    return isDiv ? url.replace('brandSelected={brand}', scopeParam) : url.replace('{brand}', num);
+  };
+}
+
+/** Number shown as a clickable link to its GeoSuite page. */
+function fcLink_(url, v) {
+  if (!url || typeof v !== 'number' || isNaN(v)) return v;
+  return '=HYPERLINK("' + url.replace(/"/g, '%22') + '",' + v + ')';
 }
 
 function fcSpark_(arr) {
@@ -1252,7 +1404,7 @@ function fcFlush_(sh, cv, lists) {
     for (var j = 0; j < C; j++) {
       var x = row[j] === undefined || row[j] === null ? '' : row[j];
       // keep "2026-10" and labels starting with + - = as plain text (no date / formula parsing)
-      if (typeof x === 'string' && (/^\d{4}-\d{2}$/.test(x) || (/^[+\-=]/.test(x) && x.indexOf('=SPARKLINE(') !== 0))) cv.text.push(fcA1_(i + 1, j + 1));
+      if (typeof x === 'string' && (/^\d{4}-\d{2}$/.test(x) || (/^[+\-=]/.test(x) && x.indexOf('=SPARKLINE(') !== 0 && x.indexOf('=HYPERLINK(') !== 0))) cv.text.push(fcA1_(i + 1, j + 1));
       out.push(x);
     }
     grid.push(out);
@@ -1313,22 +1465,34 @@ function fcFlush_(sh, cv, lists) {
   sh.setHiddenGridlines(true);
 }
 
-function fcWriteScenarioResults_(ss, sim, brand, month, scen, metricList) {
+function fcWriteScenarioResults_(ss, sims, brand, month, scen, metricList) {
   var sh = ss.getSheetByName(FC.SH.scen);
   if (!sh) return;
-  sh.getRange(3, 13).setValue('Computed for ' + brand + ' · ' + month + ' · ' + scen).setFontColor(FC.COL.muted).setFontStyle('italic');
+  sh.getRange(4, 1, 1, FC.SCEN_HDR.length).setValues([FC.SCEN_HDR]);
+  sh.getRange(3, 13).setValue('Computed for ' + brand + ' · ' + month + ' — each line inside its own scenario, cumulated from the top')
+    .setFontColor(FC.COL.muted).setFontStyle('italic');
+  sh.setColumnWidth(13, 380);
   var last = sh.getLastRow();
   if (last >= FC.SCEN_FIRST_ROW) {
     var out = [];
     for (var row = FC.SCEN_FIRST_ROW; row <= last; row++) {
-      var st = sim.statusByRow[row];
-      if (!st || (!st.s.metric && !st.s.label)) { out.push(['', '', '', '', '']); continue; }
+      var s0 = sims.sim.statusByRow[row];
+      if (!s0 || (!s0.s.metric && !s0.s.label)) { out.push(['', '', '', '', '']); continue; }
+      var src = sims.sim, own = '';
+      if (!(scen !== FC.ALL_ACTIVE && scen !== FC.NO_SCEN && s0.s.scens.indexOf(scen) >= 0)) {
+        var nm = s0.s.scens.filter(function (n) { return sims.byName[n]; })[0];
+        src = nm ? sims.byName[nm] : sims.all;
+        if (nm && s0.s.scens.length > 1) own = ' [in "' + nm + '"]';
+      }
+      var st = src.statusByRow[row];
+      if (own && st.idx) st = Object.assign({}, st, { status: st.status + own });
       out.push([st.status, st.idx ? st.changed.length : '', st.idx ? fcR2_(st.gain) : '', st.idx ? fcR2_(st.after) : '', st.idx ? st.changed.join(' ') : '']);
     }
     var rg = sh.getRange(FC.SCEN_FIRST_ROW, 13, out.length, 5);
     rg.setValues(out).setFontColor('#374151').setBackground('#f3f4f6');
-    sh.getRange(FC.SCEN_FIRST_ROW, 15, out.length, 1).setNumberFormat('+0.00;-0.00;0.00');
-    sh.getRange(FC.SCEN_FIRST_ROW, 16, out.length, 1).setNumberFormat('0.00');
+    sh.getRange(FC.SCEN_FIRST_ROW, 13, out.length, 1).setWrap(true);
+    sh.getRange(FC.SCEN_FIRST_ROW, 15, out.length, 1).setNumberFormat('+0.0;-0.0;0.0');
+    sh.getRange(FC.SCEN_FIRST_ROW, 16, out.length, 1).setNumberFormat('0.0');
   }
   fcScenarioValidation_(sh, metricList);
 }

@@ -777,10 +777,11 @@ function fcWhy_(nChanged, w, ge, lt, target, nMetrics) {
   if (w.below) parts.push(w.below + ' below the "Only if" range (' + range + ')');
   if (w.above) parts.push(w.above + ' above the "Only if" range (' + range + ')');
   if (w.done) parts.push(w.done + ' already at or above ' + (target !== null && target !== undefined ? f(target) : 'the target'));
-  if (w.noData) parts.push(w.noData + ' without data');
+  if (w.noData) parts.push(w.noData + ' without data (metric missing in the export)');
   var head = nChanged ? '✔ ' + nChanged + ' site' + (nChanged > 1 ? 's' : '') + ' raised' : '✖ no site changed';
   var tail = parts.length ? ' — of ' + w.scope + ' sites in scope' + (nMetrics > 1 ? ' × ' + nMetrics + ' metrics' : '') + ': ' + parts.join(', ') : '';
   if (!nChanged && w.lo !== null && (w.below || w.above)) tail += ' (scores in scope: ' + f(w.lo) + ' → ' + f(w.hi) + ')';
+  if (!nChanged && (w.below || w.above)) tail += ' → the "Only if" bounds (columns I/J) exclude every site: clear them or widen them';
   if (!w.scope) tail = ' — no country in scope (check Countries / Exclude)';
   return head + tail;
 }

@@ -1,0 +1,23 @@
+ChatGPT lit-il vraiment votre page ?
+
+GPTBot, ClaudeBot, PerplexityBot n'exécutent pas le JavaScript.
+Tout ce que vos scripts ajoutent, ils ne le voient pas : avis clients, prix, liens, parfois la page entière.
+
+J'ai fait un bookmarklet pour le montrer en un clic.
+
+1️⃣ Glissez « 🆚 Source vs rendu » dans vos favoris
+2️⃣ Ouvrez la page
+3️⃣ Cliquez : la page sans JS et la page après JS s'affichent côte à côte
+
+En rose, tout ce qui n'existe qu'après JavaScript.
+Un score : la part du texte invisible sans JS.
+Title, canonical, H1, JSON-LD : modifiés par JS ou pas.
+Un rapport à coller dans le ticket du dev.
+
+Pas d'extension. Rien n'est envoyé nulle part.
+
+🔗 https://gaetan-alzieu.github.io/seo-geo-toolbox/#source-vs-rendu
+
+Quel est le pire score que vous avez trouvé ?
+
+#SEO #GEO #SEOTechnique #JavaScriptSEO

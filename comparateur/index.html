@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Source vs rendu : ce qui dépend du JavaScript | SEO &amp; GEO Toolbox</title>
+<meta name="description" content="Comparez le HTML source et le HTML rendu d’une page. Les zones colorées montrent le contenu, les liens et les images qu’un crawler sans JavaScript ne voit pas.">
+<meta name="robots" content="noindex">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#182a25;--muted:#5b6b66;--line:#d5dfd9;--bg:#f6f7f3;--brand:#145344;--js:#d6336c;--lazy:#e8590c;--del:#1971c2;--ok:#2b8a3e}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,sans-serif}
+main{max-width:110rem;margin:auto;padding:1.2rem clamp(.8rem,2.5vw,2.2rem) 4rem}
+h1{font-size:1.7rem;line-height:1.15;margin:.2em 0}
+h2{font-size:1.15rem;margin:1.6rem 0 .6rem}
+h3{font-size:1rem;margin:0}
+a{color:var(--brand)}
+button,select{font:inherit}
+.btn{background:#fff;color:var(--brand);border:1px solid var(--brand);border-radius:.35rem;padding:.35rem .75rem;cursor:pointer;font-weight:600}
+.btn:hover{background:#e7f0ec}
+.btn.primary{background:var(--brand);color:#fff}
+.btn.small{padding:.1rem .5rem;font-size:.85rem}
+.muted{color:var(--muted)}
+.url{font-family:ui-monospace,monospace;font-size:.9rem;word-break:break-all}
+.box{background:#fff;border:1px solid var(--line);border-radius:.7rem;padding:1rem 1.2rem}
+#import .drop{border:2px dashed var(--line);border-radius:.7rem;padding:2rem;text-align:center;background:#fff}
+#import.dragging .drop{border-color:var(--brand);background:#e7f0ec}
+#import textarea{width:100%;height:9rem;font:12px ui-monospace,monospace}
+#import label{display:block;font-weight:600;margin-top:.8rem}
+#import input[type=url]{width:100%;padding:.35rem}
+.verdict{display:grid;grid-template-columns:auto 1fr;gap:1.2rem;align-items:center;border-left:8px solid var(--level,#999)}
+.verdict .pct{font-size:3rem;font-weight:800;line-height:1;color:var(--level)}
+.verdict .label{font-weight:700;font-size:1.1rem;color:var(--level)}
+.bar{height:10px;border-radius:5px;background:#e9ecef;overflow:hidden;margin:.5rem 0}
+.bar span{display:block;height:100%;background:var(--level)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.8rem;margin-top:.8rem}
+.card .big{font-size:1.5rem;font-weight:750}
+.card p{margin:.2rem 0;font-size:.9rem}
+.warn{background:#fff4e6;border:1px solid #ffc078;border-radius:.6rem;padding:.6rem .9rem;margin-top:.8rem}
+.toolbar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:1rem 0}
+nav.tabs{display:flex;gap:.3rem;border-bottom:2px solid var(--line);margin-top:1.2rem;flex-wrap:wrap}
+nav.tabs button{border:0;background:none;padding:.55rem 1rem;cursor:pointer;font-weight:650;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-2px}
+nav.tabs button[aria-selected=true]{color:var(--brand);border-bottom-color:var(--brand)}
+.panel{padding-top:1rem}
+.legend{display:flex;flex-wrap:wrap;gap:1rem;font-size:.9rem;margin:.4rem 0 .8rem}
+.legend i{display:inline-block;width:1rem;height:1rem;border-radius:3px;vertical-align:-3px;margin-right:.3rem}
+.views{display:grid;gap:1rem;grid-template-columns:1fr 1fr}
+.views.one{grid-template-columns:1fr}
+.views.one .col[hidden]{display:none}
+.col h3{display:flex;justify-content:space-between;gap:.5rem;align-items:baseline;margin-bottom:.4rem}
+.col h3 small{font-weight:400;color:var(--muted)}
+.frame-box{position:relative;height:78vh;overflow:hidden;border:1px solid var(--line);border-radius:.5rem;background:#fff}
+.frame-box iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0;background:#fff}
+.seg{display:inline-flex;border:1px solid var(--brand);border-radius:.35rem;overflow:hidden}
+.seg button{border:0;background:#fff;color:var(--brand);padding:.3rem .7rem;cursor:pointer;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--brand);color:#fff}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:.9rem}
+th,td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:#eef2ef}
+td.val{max-width:32rem;word-break:break-word}
+.st{display:inline-block;border-radius:1rem;padding:.05rem .6rem;font-size:.8rem;font-weight:700;white-space:nowrap;color:#fff}
+.st-same{background:var(--ok)}.st-add{background:var(--js)}.st-mod{background:var(--lazy)}.st-del{background:var(--del)}.st-none{background:#868e96}
+details.sec{background:#fff;border:1px solid var(--line);border-radius:.6rem;margin:.7rem 0}
+details.sec>summary{cursor:pointer;padding:.7rem 1rem;font-weight:700}
+details.sec>div{padding:0 1rem 1rem;overflow-x:auto}
+.excerpt{font-size:.88rem}
+.tag{font-family:ui-monospace,monospace;font-size:.8rem;color:var(--muted)}
+.pill{display:inline-block;background:#f1f3f5;border-radius:1rem;padding:0 .5rem;font-size:.78rem;margin-left:.3rem}
+.code{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.code textarea{width:100%;height:70vh;font:12px/1.45 ui-monospace,monospace;white-space:pre;border:1px solid var(--line);border-radius:.5rem;padding:.5rem}
+.toast{position:fixed;bottom:1.2rem;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:.6rem 1rem;border-radius:.5rem;z-index:9;max-width:90vw}
+@media (max-width:900px){.views,.code{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="muted" style="margin:0"><a href="../">SEO &amp; GEO Toolbox</a></p>
+<h1>🆚 Source vs rendu</h1>
+<p id="subtitle" class="muted">Ce qu’un crawler sans JavaScript voit de la page, comparé à ce que voit l’internaute.</p>
+</header>
+
+<section id="import">
+<p id="waiting" class="box" hidden>⏳ Réception des données envoyées par le bookmarklet…</p>
+<div class="drop">
+<p><strong>Lancez le bookmarklet « 🆚 Source vs rendu » sur la page à analyser :</strong> cet onglet s’ouvre et la comparaison s’affiche toute seule.</p>
+<p class="muted">Si le site bloque la communication entre onglets, le bookmarklet télécharge un fichier <code>.json</code> : déposez-le ici ou <label style="display:inline;font-weight:600;color:var(--brand);cursor:pointer;text-decoration:underline">choisissez-le<input id="file" type="file" accept=".json,application/json" hidden></label>.</p>
+</div>
+<details class="sec">
+<summary>Ou collez deux HTML (export Screaming Frog, curl, anciens bookmarklets…)</summary>
+<div>
+<label for="p-url">URL de la page</label><input id="p-url" type="url" placeholder="https://www.exemple.com/page">
+<label for="p-source">HTML source (réponse du serveur)</label><textarea id="p-source"></textarea>
+<label for="p-rendered">HTML rendu (après JavaScript)</label><textarea id="p-rendered"></textarea>
+<p><button class="btn primary" id="p-go">Comparer</button></p>
+</div>
+</details>
+</section>
+
+<section id="report" hidden></section>
+</main>
+
+<script>
+"use strict";
+
+/* ---------- Helpers ---------- */
+const h = (tag, props, ...kids) => {
+  const el = document.createElement(tag);
+  for (const [key, value] of Object.entries(props || {})) {
+    if (value == null || value === false) continue;
+    if (key === "class") el.className = value;
+    else if (key === "text") el.textContent = value;
+    else if (key.startsWith("on")) el.addEventListener(key.slice(2), value);
+    else el.setAttribute(key, value === true ? "" : value);
+  }
+  for (const kid of kids.flat(Infinity)) if (kid != null && kid !== false) el.append(kid instanceof Node ? kid : String(kid));
+  return el;
+};
+const norm = (text) => String(text ?? "").replace(/\s+/g, " ").trim();
+const fmt = (n) => Number(n || 0).toLocaleString("fr-FR");
+const cut = (text, max = 180) => (text.length > max ? text.slice(0, max - 1) + "…" : text);
+const hasWord = (text) => /[\p{L}\p{N}]/u.test(text);
+const countWords = (text) => text.split(" ").filter(hasWord).length;
+const toast = (message) => {
+  const el = h("div", { class: "toast", role: "status", text: message });
+  document.body.append(el);
+  setTimeout(() => el.remove(), 3500);
+};
+const download = (name, text, type = "text/html") => {
+  const link = h("a", { href: URL.createObjectURL(new Blob([text], { type })), download: name });
+  document.body.append(link); link.click(); link.remove();
+};
+const copy = (text, label) => navigator.clipboard.writeText(text).then(() => toast(label + " copié dans le presse-papiers."), () => toast("Copie refusée par le navigateur."));
+
+const SKIP_TEXT = "script,style,template";
+function textItems(root, skipSelector) {
+  const out = [];
+  if (!root) return out;
+  const walker = root.ownerDocument.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let node; (node = walker.nextNode());) {
+    const parent = node.parentElement;
+    if (!parent || parent.closest(skipSelector)) continue;
+    const text = norm(node.data);
+    if (!text) continue;
+    const significant = text.length >= 2 && hasWord(text);
+    out.push({ node, text, significant, words: significant ? countWords(text) : 0, found: true });
+  }
+  return out;
+}
+const visibleText = (el) => norm(textItems(el, SKIP_TEXT).map((item) => item.text).join(" "));
+
+function describe(el) {
+  const one = (node) => {
+    let label = node.localName;
+    if (node.id) return label + "#" + node.id;
+    const classes = [...node.classList].filter((c) => c.length < 40 && !/^(sc-|css-|jsx-|jsdiff)/.test(c)).slice(0, 2);
+    return classes.length ? label + "." + classes.join(".") : label;
+  };
+  const self = one(el);
+  return el.parentElement && !el.id && self === el.localName && el.localName !== "body" ? one(el.parentElement) + " > " + self : self;
+}
+
+const resolve = (raw, base) => { try { const url = new URL(raw, base); url.hash = ""; return url.href; } catch { return null; } };
+const pathKey = (href) => { try { const url = new URL(href); return url.origin + url.pathname; } catch { return href; } };
+
+/* ---------- Extraction of the SEO elements ---------- */
+function headInfo(doc) {
+  const attr = (selector, name) => norm(doc.querySelector(selector)?.getAttribute(name) || "");
+  const all = (selector, map) => [...doc.querySelectorAll(selector)].map(map).filter(Boolean);
+  const ld = { types: [], blocks: 0, errors: 0 };
+  doc.querySelectorAll('script[type="application/ld+json" i]').forEach((script) => {
+    ld.blocks++;
+    try {
+      const walk = (value) => {
+        if (Array.isArray(value)) return value.forEach(walk);
+        if (!value || typeof value !== "object") return;
+        if (value["@type"]) [].concat(value["@type"]).forEach((type) => ld.types.push(String(type)));
+        Object.values(value).forEach(walk);
+      };
+      walk(JSON.parse(script.textContent));
+    } catch { ld.errors++; }
+  });
+  const uniq = (list) => [...new Set(list)].sort();
+  return {
+    title: norm(doc.querySelector("head title, title")?.textContent || ""),
+    description: attr('meta[name="description" i]', "content"),
+    robots: all('meta[name="robots" i], meta[name="googlebot" i]', (m) => m.getAttribute("name").toLowerCase() + ": " + norm(m.getAttribute("content"))).join(" | "),
+    canonical: attr('link[rel~="canonical" i]', "href"),
+    lang: norm(doc.documentElement.getAttribute("lang") || ""),
+    hreflang: uniq(all('link[rel~="alternate" i][hreflang]', (l) => l.getAttribute("hreflang") + " → " + l.getAttribute("href"))).join("\n"),
+    ogTitle: attr('meta[property="og:title" i]', "content"),
+    ogImage: attr('meta[property="og:image" i]', "content"),
+    jsonld: uniq(ld.types).join(", ") + (ld.errors ? " (" + ld.errors + " bloc(s) JSON-LD invalide(s))" : ""),
+    jsonldBlocks: ld.blocks,
+    microdata: uniq(all("[itemtype]", (e) => e.getAttribute("itemtype").replace(/^https?:\/\/schema\.org\//, ""))).join(", ")
+  };
+}
+
+function linkInfo(doc, base) {
+  const out = [];
+  doc.querySelectorAll("a").forEach((a) => {
+    const raw = a.getAttribute("href");
+    const text = visibleText(a) || norm(a.getAttribute("aria-label") || a.querySelector("img[alt]")?.getAttribute("alt") || "");
+    if (raw == null || /^\s*(#\s*$|javascript:)/i.test(raw)) { out.push({ el: a, href: null, raw, text, crawlable: false }); return; }
+    const href = resolve(raw, base);
+    out.push({ el: a, href, raw, text, crawlable: !!href && /^https?:/.test(href) });
+  });
+  return out;
+}
+
+const URL_IN_TEXT = /[^\s"'(),]+\.(?:jpe?g|png|webp|avif|gif|svg)(?:\?[^\s"'(),]*)?/gi;
+function imageSets(doc, base) {
+  const direct = new Set(), lazy = new Set(), alts = new Map();
+  const add = (set, raw) => { const url = raw && resolve(raw.trim(), base); if (url) { set.add(url); set.add(pathKey(url)); } };
+  const addSrcset = (set, value) => (value || "").split(",").forEach((part) => add(set, part.trim().split(/\s+/)[0]));
+  doc.querySelectorAll("img, source").forEach((el) => {
+    add(direct, el.getAttribute("src"));
+    addSrcset(direct, el.getAttribute("srcset"));
+    if (el.localName === "img" && el.getAttribute("src")) {
+      const url = resolve(el.getAttribute("src"), base);
+      if (url) alts.set(pathKey(url), el.getAttribute("alt"));
+    }
+  });
+  doc.querySelectorAll("*").forEach((el) => {
+    for (const { name, value } of el.attributes) {
+      if (!(name.startsWith("data-") || name === "style") || !value) continue;
+      (value.match(URL_IN_TEXT) || []).forEach((raw) => add(lazy, raw.replace(/^url\(/, "")));
+    }
+  });
+  return { direct, lazy, alts };
+}
+
+const headings = (doc) => [...doc.querySelectorAll("h1,h2,h3,h4,h5,h6")].map((el) => ({ el, level: Number(el.localName[1]), text: visibleText(el) || norm(el.querySelector("img[alt]")?.getAttribute("alt") || "") }));
+
+/* ---------- Text comparison ---------- */
+function compareText(items, otherItems) {
+  const set = new Set(otherItems.map((item) => item.text));
+  const corpus = otherItems.map((item) => item.text).join(" ");
+  for (const item of items) if (item.significant) item.found = set.has(item.text) || corpus.includes(item.text);
+}
+
+// Counts found / missing text per element, then keeps the highest elements whose text is all missing.
+function blocks(root, items) {
+  const stat = new Map();
+  for (const item of items) {
+    if (!item.significant) continue;
+    for (let el = item.node.parentElement; el; el = el.parentElement) {
+      let s = stat.get(el);
+      if (!s) stat.set(el, (s = { miss: 0, found: 0, words: 0 }));
+      if (item.found) s.found++; else { s.miss++; s.words += item.words; }
+      if (el === root) break;
+    }
+  }
+  const allMissing = (el) => { const s = stat.get(el); return !!s && s.miss > 0 && s.found === 0; };
+  const tops = new Set(), texts = [];
+  for (const item of items) {
+    if (!item.significant || item.found) continue;
+    let el = item.node.parentElement;
+    if (!allMissing(el)) { texts.push(item); continue; }
+    while (el !== root && el.parentElement && allMissing(el.parentElement)) el = el.parentElement;
+    tops.add(el);
+  }
+  // Big blocks are listed by their parts, so the detail stays readable.
+  const refine = (el) => {
+    const s = stat.get(el);
+    const parts = [...el.children].filter((child) => stat.get(child)?.miss);
+    return s.words > 150 && parts.length >= 2 ? parts.flatMap(refine) : [el];
+  };
+  return { tops: [...tops], listed: [...tops].flatMap(refine), texts, stat };
+}
+
+const byDocumentOrder = (a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
+
+/* ---------- Display documents ---------- */
+const HIGHLIGHT_CSS = `
+[data-jsdiff=js]{outline:3px solid #d6336c!important;outline-offset:-3px!important;box-shadow:inset 0 0 0 100vmax rgba(214,51,108,.13)!important}
+jsdiff-mark[data-kind=js]{background:rgba(214,51,108,.3)!important;outline:1px solid #d6336c!important}
+[data-jsdiff=removed]{outline:3px solid #1971c2!important;outline-offset:-3px!important;box-shadow:inset 0 0 0 100vmax rgba(25,113,194,.13)!important}
+jsdiff-mark[data-kind=removed]{background:rgba(25,113,194,.3)!important;outline:1px solid #1971c2!important}
+[data-jsdiff-link=added]{outline:2px dashed #d6336c!important;outline-offset:1px!important}
+[data-jsdiff-link=removed]{outline:2px dashed #1971c2!important;outline-offset:1px!important}
+[data-jsdiff-link=dead]{outline:2px dotted #e8590c!important;outline-offset:1px!important}
+img[data-jsdiff-img=js]{outline:4px solid #d6336c!important;outline-offset:-4px!important}
+img[data-jsdiff-img=lazy]{outline:4px solid #e8590c!important;outline-offset:-4px!important}
+`;
+const FLASH_CSS = `[data-jsdiff-flash]{outline:5px solid #fcc419!important;outline-offset:2px!important;transition:outline-color .3s}`;
+
+function prepareDisplay(doc, pageUrl, keepNoscript) {
+  doc.querySelectorAll('script, meta[http-equiv="refresh" i], meta[http-equiv="content-security-policy" i], base, link[rel~="modulepreload" i], link[rel~="prefetch" i]').forEach((el) => el.remove());
+  if (!keepNoscript) doc.querySelectorAll("noscript").forEach((el) => el.remove());
+  const head = doc.head || doc.documentElement.insertBefore(doc.createElement("head"), doc.documentElement.firstChild);
+  const base = doc.createElement("base");
+  base.href = pageUrl;
+  head.prepend(base);
+}
+function addHighlightStyle(doc) {
+  const head = doc.head;
+  head.append(Object.assign(doc.createElement("style"), { id: "jsdiff-style", textContent: HIGHLIGHT_CSS }));
+  head.append(Object.assign(doc.createElement("style"), { id: "jsdiff-flash", textContent: FLASH_CSS }));
+}
+const serialize = (doc) => "<!DOCTYPE html>\n" + doc.documentElement.outerHTML;
+
+function wrapText(doc, item, kind) {
+  const mark = doc.createElement("jsdiff-mark");
+  mark.setAttribute("data-kind", kind);
+  item.node.replaceWith(mark);
+  mark.append(item.node);
+  return mark;
+}
+
+/* ---------- Analysis ---------- */
+function analyze(data) {
+  const parser = new DOMParser();
+  const pageUrl = data.source?.url || data.url;
+  const src = parser.parseFromString(data.source?.html || "", "text/html");
+  const ren = parser.parseFromString(data.rendered || "", "text/html");
+  const baseOf = (doc) => resolve(doc.querySelector("base[href]")?.getAttribute("href") || "", data.url) || data.url;
+  const srcBase = baseOf(src), renBase = baseOf(ren);
+
+  // The browser ran with JavaScript: its <noscript> content was never displayed.
+  ren.querySelectorAll("noscript").forEach((el) => el.remove());
+  // CSS rules added by CSS-in-JS libraries.
+  const styles = ren.querySelectorAll("style");
+  for (const [index, length, rules] of data.css || []) if (styles[index] && styles[index].textContent.length === length) styles[index].textContent = rules;
+  if (data.adopted) ren.head?.append(Object.assign(ren.createElement("style"), { textContent: data.adopted }));
+
+  const head = { src: headInfo(src), ren: headInfo(ren) };
+  const hn = { src: headings(src), ren: headings(ren) };
+
+  // Links
+  const srcLinks = linkInfo(src, srcBase), renLinks = linkInfo(ren, renBase);
+  const srcHrefs = new Set(srcLinks.map((l) => l.href).filter(Boolean));
+  const renHrefs = new Set(renLinks.map((l) => l.href).filter(Boolean));
+  const linksAdded = renLinks.filter((l) => l.crawlable && !srcHrefs.has(l.href));
+  const linksRemoved = srcLinks.filter((l) => l.crawlable && !renHrefs.has(l.href) && !l.el.closest("noscript"));
+  const linksDead = renLinks.filter((l) => !l.href);
+  linksAdded.forEach((l) => l.el.setAttribute("data-jsdiff-link", "added"));
+  linksRemoved.forEach((l) => l.el.setAttribute("data-jsdiff-link", "removed"));
+  linksDead.forEach((l) => l.el.setAttribute("data-jsdiff-link", "dead"));
+
+  // Images
+  const sets = imageSets(src, srcBase);
+  const images = { js: [], lazy: [], alt: [], total: 0 };
+  ren.querySelectorAll("img").forEach((img) => {
+    const raw = img.getAttribute("src");
+    if (!raw || /^data:/i.test(raw)) return;
+    const url = resolve(raw, renBase);
+    if (!url) return;
+    images.total++;
+    const key = pathKey(url);
+    const entry = { el: img, url, alt: img.getAttribute("alt") };
+    if (sets.direct.has(url) || sets.direct.has(key)) {
+      const before = sets.alts.get(key);
+      if (before !== undefined && norm(before) !== norm(entry.alt)) images.alt.push(Object.assign(entry, { before }));
+    } else if (sets.lazy.has(url) || sets.lazy.has(key)) { img.setAttribute("data-jsdiff-img", "lazy"); images.lazy.push(entry); }
+    else { img.setAttribute("data-jsdiff-img", "js"); images.js.push(entry); }
+  });
+
+  // Text: rendered vs source (noscript counts as visible without JS).
+  const srcItems = textItems(src.body, SKIP_TEXT);
+  const renItems = textItems(ren.body, SKIP_TEXT);
+  compareText(renItems, srcItems);
+  compareText(srcItems.filter((item) => !item.node.parentElement.closest("noscript")), renItems);
+
+  const renBlocks = blocks(ren.body, renItems);
+  const srcBlocks = blocks(src.body, srcItems);
+  renBlocks.tops.forEach((el) => el.setAttribute("data-jsdiff", "js"));
+  srcBlocks.tops.forEach((el) => el.setAttribute("data-jsdiff", "removed"));
+  const renMarks = renBlocks.texts.map((item) => wrapText(ren, item, "js"));
+  const srcMarks = srcBlocks.texts.map((item) => wrapText(src, item, "removed"));
+
+  let nextId = 0;
+  const idFor = (el) => {
+    if (!el.hasAttribute("data-jsdiff-id")) el.setAttribute("data-jsdiff-id", String(nextId++));
+    return el.getAttribute("data-jsdiff-id");
+  };
+  const entry = (el, side) => {
+    const id = idFor(el);
+    const text = visibleText(el);
+    return { id, side, el, where: describe(el.localName === "jsdiff-mark" ? el.parentElement : el), text, words: countWords(text) };
+  };
+  const textAdded = [...renBlocks.listed, ...renMarks].sort(byDocumentOrder).map((el) => entry(el, "ren"));
+  const textRemoved = [...srcBlocks.listed, ...srcMarks].sort(byDocumentOrder).map((el) => entry(el, "src"));
+  for (const list of [linksAdded, linksDead, images.js, images.lazy]) list.forEach((item) => { item.id = idFor(item.el); item.side = "ren"; });
+  linksRemoved.forEach((item) => { item.id = idFor(item.el); item.side = "src"; });
+
+  const key = (h) => h.level + "|" + h.text;
+  const srcKeys = new Set(hn.src.map(key)), renKeys = new Set(hn.ren.map(key));
+  const hnAdded = hn.ren.filter((h) => !srcKeys.has(key(h)));
+  const hnRemoved = hn.src.filter((h) => !renKeys.has(key(h)) && !h.el.closest("noscript"));
+  hnAdded.forEach((h) => { h.id = idFor(h.el); h.side = "ren"; });
+  hnRemoved.forEach((h) => { h.id = idFor(h.el); h.side = "src"; });
+
+  const words = {
+    src: srcItems.reduce((sum, item) => sum + item.words, 0),
+    ren: renItems.reduce((sum, item) => sum + item.words, 0),
+    js: renItems.reduce((sum, item) => sum + (item.found ? 0 : item.words), 0),
+    removed: srcItems.reduce((sum, item) => sum + (item.found ? 0 : item.words), 0)
+  };
+
+  // Display documents, with scripts removed: no JavaScript runs in the report.
+  prepareDisplay(src, srcBase, true);
+  prepareDisplay(ren, renBase, false);
+  addHighlightStyle(src);
+  addHighlightStyle(ren);
+
+  return {
+    data, pageUrl, head, hn, words,
+    pct: words.ren ? Math.round((words.js / words.ren) * 1000) / 10 : 0,
+    links: { src: srcLinks.filter((l) => l.crawlable).length, ren: renLinks.filter((l) => l.crawlable).length, added: linksAdded, removed: linksRemoved, dead: linksDead },
+    images, textAdded, textRemoved, hnAdded, hnRemoved,
+    srcHtml: serialize(src), renHtml: serialize(ren)
+  };
+}
+
+/* ---------- Report ---------- */
+const STATUS = {
+  same: ["Identique", "st-same"], add: ["Ajouté par JS", "st-add"], mod: ["Modifié par JS", "st-mod"],
+  del: ["Supprimé par JS", "st-del"], none: ["Absent", "st-none"]
+};
+const statusOf = (a, b) => (!a && !b ? "none" : !a ? "add" : !b ? "del" : a === b ? "same" : "mod");
+const KEY_ROWS = [
+  ["title", "Balise <title>"], ["description", "Meta description"], ["robots", "Meta robots"], ["canonical", "Canonical"],
+  ["lang", "Langue (html lang)"], ["hreflang", "Hreflang"], ["h1", "H1"], ["ogTitle", "og:title"], ["ogImage", "og:image"],
+  ["jsonld", "Données structurées JSON-LD (types)"], ["microdata", "Microdonnées (itemtype)"]
+];
+
+let R = null, frames = {}, view = { mode: "both", width: 1280, highlight: true, sync: false };
+
+function keyRows(r) {
+  return KEY_ROWS.map(([field, label]) => {
+    const a = field === "h1" ? r.hn.src.filter((x) => x.level === 1).map((x) => x.text).join(" | ") : r.head.src[field];
+    const b = field === "h1" ? r.hn.ren.filter((x) => x.level === 1).map((x) => x.text).join(" | ") : r.head.ren[field];
+    return { label, a, b, status: statusOf(a, b) };
+  });
+}
+
+function level(pct) {
+  if (pct >= 25) return ["Forte dépendance au JavaScript", "#d6336c"];
+  if (pct >= 5) return ["Dépendance partielle au JavaScript", "#e8590c"];
+  return ["Faible dépendance au JavaScript", "#2b8a3e"];
+}
+
+function render(r) {
+  R = r;
+  const d = r.data, s = d.source || {};
+  const host = (() => { try { const u = new URL(d.url); return u.host + u.pathname; } catch { return d.url; } })();
+  document.title = "Source vs rendu : " + host;
+  document.getElementById("import").hidden = true;
+  document.getElementById("subtitle").replaceChildren(
+    h("span", { class: "url" }, h("a", { href: d.url, target: "_blank", rel: "noopener noreferrer" }, d.url)),
+    h("br"),
+    d.capturedAt ? "Capturé le " + new Date(d.capturedAt).toLocaleString("fr-FR") : "",
+    s.status ? " · HTML source : HTTP " + s.status + (s.withCookies ? " (avec vos cookies)" : " (sans cookies)") : ""
+  );
+
+  const [label, color] = level(r.pct);
+  const rows = keyRows(r);
+  const changed = rows.filter((row) => row.status === "add" || row.status === "mod");
+  const warnings = [];
+  if (s.error) warnings.push("Le HTML source n’a pas pu être récupéré : " + s.error);
+  if (s.status >= 400) warnings.push("Le serveur a répondu HTTP " + s.status + " à la requête du HTML source : la comparaison porte peut-être sur une page d’erreur ou de protection anti-robots. Vérifiez l’onglet Code.");
+  if (s.withCookies && s.status < 400) warnings.push("Le serveur a refusé la requête sans cookies : le HTML source a été récupéré avec vos cookies. Un crawler pourrait recevoir une autre réponse.");
+  if (s.redirected) warnings.push("La requête du HTML source a été redirigée vers " + s.url + ".");
+  if (s.xRobotsTag) warnings.push("En-tête HTTP X-Robots-Tag : " + s.xRobotsTag);
+  if (r.words.src < 50 && r.words.ren > 300) warnings.push("Le HTML source ne contient presque pas de texte : la page est rendue côté navigateur (CSR), ou le serveur a renvoyé une page de protection. Un crawler sans JavaScript ne lit quasiment rien.");
+
+  const report = document.getElementById("report");
+  report.hidden = false;
+  report.replaceChildren(
+    h("div", { class: "box verdict", style: "--level:" + color },
+      h("div", { class: "pct", text: String(r.pct).replace(".", ",") + " %" }),
+      h("div", {},
+        h("div", { class: "label", text: label }),
+        h("div", { class: "bar" }, h("span", { style: "width:" + Math.min(100, r.pct) + "%" })),
+        h("div", {}, fmt(r.words.js) + " mots sur " + fmt(r.words.ren) + " n’existent qu’après JavaScript. ",
+          "Les crawlers qui n’exécutent pas JavaScript ne les lisent pas : d’après l’étude Vercel / MERJ (déc. 2024), c’est le cas de GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot et PerplexityBot. Googlebot exécute le JavaScript, en différé."))
+    ),
+    h("div", { class: "cards" },
+      card("Texte", fmt(r.words.src) + " → " + fmt(r.words.ren) + " mots", "sans JS → avec JS", r.words.removed ? fmt(r.words.removed) + " mots du source modifiés ou retirés par JS" : ""),
+      card("Liens", fmt(r.links.ren) + " liens", fmt(r.links.added.length) + " ajoutés par JS · " + fmt(r.links.removed.length) + " retirés", r.links.dead.length ? fmt(r.links.dead.length) + " liens sans URL crawlable (#, javascript:)" : ""),
+      card("Images", fmt(r.images.total) + " images", fmt(r.images.js.length) + " ajoutées par JS · " + fmt(r.images.lazy.length) + " en lazy-load JS", r.images.alt.length ? fmt(r.images.alt.length) + " alt modifiés par JS" : ""),
+      card("Titres H1–H6", fmt(r.hn.src.length) + " → " + fmt(r.hn.ren.length), fmt(r.hnAdded.length) + " ajoutés par JS · " + fmt(r.hnRemoved.length) + " retirés", ""),
+      card("Éléments clés", changed.length ? fmt(changed.length) + " modifiés" : "Aucun écart", changed.map((row) => row.label).join(", ") || "title, meta, canonical, JSON-LD…", "")
+    ),
+    warnings.map((text) => h("p", { class: "warn", text: "⚠️ " + text })),
+    h("div", { class: "toolbar" },
+      h("button", { class: "btn primary", onclick: () => copy(textReport(r), "Rapport"), text: "📋 Copier le rapport" }),
+      h("button", { class: "btn", onclick: () => download("source-" + safeName(d.url) + ".html", s.html || ""), text: "⬇️ HTML source" }),
+      h("button", { class: "btn", onclick: () => download("rendu-" + safeName(d.url) + ".html", d.rendered || ""), text: "⬇️ HTML rendu" }),
+      h("button", { class: "btn", onclick: () => download("source-vs-rendu-" + safeName(d.url) + ".json", JSON.stringify(d), "application/json"), text: "⬇️ Données (.json)" })
+    ),
+    h("nav", { class: "tabs", role: "tablist" },
+      tab("compare", "Vue comparée"), tab("keys", "Éléments clés"), tab("detail", "Écarts détaillés"), tab("code", "Code")
+    ),
+    h("div", { class: "panel", id: "panel-compare" }, comparePanel(r)),
+    h("div", { class: "panel", id: "panel-keys", hidden: true }, keysPanel(rows)),
+    h("div", { class: "panel", id: "panel-detail", hidden: true }, detailPanel(r)),
+    h("div", { class: "panel", id: "panel-code", hidden: true }, codePanel(r)),
+    h("details", { class: "sec" }, h("summary", { text: "À savoir sur la méthode" }), h("div", {}, h("ul", {},
+      h("li", { text: "HTML rendu : le DOM de l’onglet au moment du clic. Un contenu affiché après un scroll ou un clic n’y est que si vous l’avez déclenché avant." }),
+      h("li", { text: "HTML source : l’URL est redemandée sans cookies, avec l’agent utilisateur de votre navigateur. Un serveur qui sert un HTML différent à Googlebot ou selon le pays n’est pas couvert." }),
+      h("li", { text: "Un texte est « ajouté par JS » quand il n’apparaît nulle part dans le texte du HTML source. Le contenu des balises <noscript> compte comme visible sans JavaScript ; le JSON des scripts (par exemple __NEXT_DATA__) ne compte pas." }),
+      h("li", { text: "Les textes de moins de 2 caractères sont ignorés. Un texte très court qui existe ailleurs dans le source peut être compté comme présent." }),
+      h("li", { text: "Le contenu des iframes et du Shadow DOM n’est pas comparé. Dans la vue comparée, aucun script ne s’exécute ; les polices du site peuvent manquer." })
+    )))
+  );
+  report.querySelector('[data-tab="compare"]').click();
+}
+
+const safeName = (url) => { try { const u = new URL(url); return (u.hostname + u.pathname).replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").slice(0, 80); } catch { return "page"; } };
+const card = (title, big, line, extra) => h("div", { class: "box card" }, h("h3", { text: title }), h("div", { class: "big", text: big }), h("p", { text: line }), extra ? h("p", { class: "muted", text: extra }) : null);
+
+function tab(id, label) {
+  return h("button", { role: "tab", "data-tab": id, "aria-selected": "false", text: label, onclick: (event) => {
+    document.querySelectorAll("nav.tabs button").forEach((b) => b.setAttribute("aria-selected", String(b === event.currentTarget)));
+    document.querySelectorAll(".panel").forEach((p) => { p.hidden = p.id !== "panel-" + id; });
+    if (id === "compare") layout();
+  } });
+}
+
+/* ----- Side-by-side view ----- */
+function comparePanel(r) {
+  const seg = (name, options) => h("span", { class: "seg" }, options.map(([value, label]) => h("button", {
+    "aria-pressed": String(view[name] === value), text: label,
+    onclick: (event) => { view[name] = value; event.currentTarget.parentElement.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === event.currentTarget))); layout(); }
+  })));
+  const column = (side, title, hint) => h("div", { class: "col", id: "col-" + side },
+    h("h3", {}, title, h("small", { text: hint })),
+    h("div", { class: "frame-box" }, frames[side] = h("iframe", { sandbox: "allow-same-origin", title, loading: "eager" }))
+  );
+  const box = h("div", {},
+    h("div", { class: "toolbar" },
+      seg("mode", [["both", "Côte à côte"], ["src", "Sans JS"], ["ren", "Après JS"]]),
+      seg("width", [[1280, "Bureau 1280 px"], [390, "Mobile 390 px"]]),
+      h("label", {}, h("input", { type: "checkbox", checked: true, onchange: (e) => { view.highlight = e.target.checked; applyHighlight(); } }), " Surlignages"),
+      h("label", {}, h("input", { type: "checkbox", onchange: (e) => { view.sync = e.target.checked; } }), " Défilement synchronisé")
+    ),
+    h("div", { class: "legend" },
+      h("span", {}, h("i", { style: "background:rgba(214,51,108,.35);outline:2px solid #d6336c" }), "Texte ajouté par JS (absent du HTML source)"),
+      h("span", {}, h("i", { style: "outline:2px dashed #d6336c" }), "Lien ajouté par JS"),
+      h("span", {}, h("i", { style: "outline:3px solid #e8590c" }), "Image chargée par JS (lazy-load)"),
+      h("span", {}, h("i", { style: "background:rgba(25,113,194,.35);outline:2px solid #1971c2" }), "Dans le source, modifié ou retiré par JS"),
+      h("span", {}, h("i", { style: "outline:2px dotted #e8590c" }), "Lien sans URL crawlable")
+    ),
+    h("div", { class: "views", id: "views" },
+      column("src", "Sans JavaScript", "HTML source : ce que lit GPTBot, ClaudeBot…"),
+      column("ren", "Après JavaScript", "HTML rendu : ce que voit l’internaute")
+    )
+  );
+  for (const side of ["src", "ren"]) {
+    const frame = frames[side];
+    frame.addEventListener("load", () => onFrameLoad(side));
+    frame.srcdoc = side === "src" ? r.srcHtml : r.renHtml;
+  }
+  return box;
+}
+
+function layout() {
+  const views = document.getElementById("views");
+  if (!views) return;
+  views.classList.toggle("one", view.mode !== "both");
+  document.getElementById("col-src").hidden = view.mode === "ren";
+  document.getElementById("col-ren").hidden = view.mode === "src";
+  for (const side of ["src", "ren"]) {
+    const frame = frames[side], boxEl = frame.parentElement;
+    const scale = Math.min(1, boxEl.clientWidth / view.width) || 1;
+    frame.style.width = view.width + "px";
+    frame.style.height = boxEl.clientHeight / scale + "px";
+    frame.style.transform = "scale(" + scale + ")";
+  }
+}
+addEventListener("resize", layout);
+
+function applyHighlight() {
+  for (const frame of Object.values(frames)) {
+    const sheet = frame.contentDocument?.getElementById("jsdiff-style")?.sheet;
+    if (sheet) sheet.disabled = !view.highlight;
+  }
+}
+
+let syncing = false;
+function onFrameLoad(side) {
+  const doc = frames[side].contentDocument;
+  if (!doc) return;
+  applyHighlight();
+  // Links must not navigate inside the report.
+  doc.addEventListener("click", (event) => { if (event.target.closest?.("a, button, form")) event.preventDefault(); }, true);
+  doc.addEventListener("submit", (event) => event.preventDefault(), true);
+  frames[side].contentWindow.addEventListener("scroll", () => {
+    if (!view.sync || syncing) return;
+    const other = frames[side === "src" ? "ren" : "src"].contentDocument?.scrollingElement;
+    const me = doc.scrollingElement;
+    if (!other || !me) return;
+    syncing = true;
+    other.scrollTop = (me.scrollTop / Math.max(1, me.scrollHeight - me.clientHeight)) * (other.scrollHeight - other.clientHeight);
+    requestAnimationFrame(() => { syncing = false; });
+  });
+  // Mark, in the detail list, what is hidden on screen (menus, tabs, accordions).
+  document.querySelectorAll('[data-goto-side="' + side + '"]').forEach((row) => {
+    const el = doc.querySelector('[data-jsdiff-id="' + row.dataset.gotoId + '"]');
+    if (el && !el.getClientRects().length && !row.querySelector(".pill")) row.querySelector("td,div")?.append(h("span", { class: "pill", text: "masqué à l’écran" }));
+  });
+}
+
+function goTo(side, id) {
+  document.querySelector('[data-tab="compare"]').click();
+  if (view.mode !== "both" && view.mode !== side) document.querySelector("#panel-compare .seg button").click();
+  const doc = frames[side].contentDocument;
+  const el = doc?.querySelector('[data-jsdiff-id="' + id + '"]');
+  if (!el) return toast("Élément introuvable dans la vue.");
+  if (!el.getClientRects().length) toast("Élément masqué à l’écran (menu, onglet, accordéon…) : il est bien dans le HTML.");
+  el.scrollIntoView({ block: "center" });
+  el.setAttribute("data-jsdiff-flash", "");
+  setTimeout(() => el.removeAttribute("data-jsdiff-flash"), 2500);
+}
+const goButton = (side, id) => h("button", { class: "btn small", text: "Voir", onclick: () => goTo(side, id) });
+
+/* ----- Key elements ----- */
+function keysPanel(rows) {
+  return h("table", {},
+    h("thead", {}, h("tr", {}, h("th", { text: "Élément" }), h("th", { text: "HTML source (sans JS)" }), h("th", { text: "HTML rendu (après JS)" }), h("th", { text: "Statut" }))),
+    h("tbody", {}, rows.map((row) => h("tr", {},
+      h("th", { text: row.label }),
+      h("td", { class: "val", text: row.a || "—", style: "white-space:pre-line" }),
+      h("td", { class: "val", text: row.b || "—", style: "white-space:pre-line" }),
+      h("td", {}, h("span", { class: "st " + STATUS[row.status][1], text: STATUS[row.status][0] }))
+    )))
+  );
+}
+
+/* ----- Detail ----- */
+function section(title, count, content, open) {
+  return h("details", { class: "sec", open: open && count > 0 }, h("summary", { text: title + " (" + fmt(count) + ")" }), h("div", {}, count ? content : h("p", { class: "muted", text: "Aucun." })));
+}
+const MAX_ROWS = 500;
+const rowsOf = (list, columns) => h("table", {},
+  h("thead", {}, h("tr", {}, columns.map(([label]) => h("th", { text: label })), h("th", {}))),
+  h("tbody", {}, list.slice(0, MAX_ROWS).map((item) => h("tr", { "data-goto-side": item.side, "data-goto-id": item.id },
+    columns.map(([, get]) => h("td", {}, get(item))), h("td", {}, item.id != null ? goButton(item.side, item.id) : "")))),
+  list.length > MAX_ROWS ? h("caption", { text: "Affichage limité à " + MAX_ROWS + " lignes : le rapport copié contient tout." }) : null
+);
+const textCols = [["Zone", (x) => h("span", { class: "tag", text: x.where })], ["Texte", (x) => h("span", { class: "excerpt", text: cut(x.text, 260) })], ["Mots", (x) => fmt(x.words)]];
+const linkCols = [["Ancre", (x) => x.text || "(sans texte)"], ["URL", (x) => h("span", { class: "url", text: x.href || x.raw || "(pas de href)" })]];
+const imgCols = [["Image", (x) => h("span", { class: "url", text: x.url })], ["Alt", (x) => (x.alt == null ? "(pas d’attribut alt)" : x.alt || "(vide)")]];
+const hnCols = [["Niveau", (x) => "H" + x.level], ["Texte", (x) => x.text || "(vide)"]];
+
+function detailPanel(r) {
+  return h("div", {},
+    section("Textes absents du HTML source, ajoutés par JavaScript", r.textAdded.length, rowsOf(r.textAdded, textCols), true),
+    section("Liens ajoutés par JavaScript : invisibles pour un crawler sans JS", r.links.added.length, rowsOf(r.links.added, linkCols), true),
+    section("Titres H1–H6 ajoutés par JavaScript", r.hnAdded.length, rowsOf(r.hnAdded, hnCols), true),
+    section("Images ajoutées par JavaScript", r.images.js.length, rowsOf(r.images.js, imgCols), true),
+    section("Images chargées par JavaScript (lazy-load : seule l’URL dans un attribut data-* est dans le source)", r.images.lazy.length, rowsOf(r.images.lazy, imgCols), false),
+    section("Attributs alt modifiés par JavaScript", r.images.alt.length, rowsOf(r.images.alt, [["Image", (x) => h("span", { class: "url", text: x.url })], ["Alt source", (x) => x.before ?? "(absent)"], ["Alt rendu", (x) => x.alt ?? "(absent)"]]), false),
+    section("Liens sans URL crawlable (href absent, # ou javascript:)", r.links.dead.length, rowsOf(r.links.dead, linkCols), false),
+    section("Textes du HTML source modifiés ou retirés par JavaScript", r.textRemoved.length, rowsOf(r.textRemoved, textCols), false),
+    section("Liens du HTML source retirés par JavaScript", r.links.removed.length, rowsOf(r.links.removed, linkCols), false),
+    section("Titres H1–H6 du HTML source retirés par JavaScript", r.hnRemoved.length, rowsOf(r.hnRemoved, hnCols), false)
+  );
+}
+
+/* ----- Code ----- */
+function codePanel(r) {
+  const block = (title, text, name) => h("div", {},
+    h("div", { class: "toolbar" }, h("strong", { text: title }),
+      h("button", { class: "btn small", text: "Copier", onclick: () => copy(text, title) }),
+      h("button", { class: "btn small", text: "Télécharger", onclick: () => download(name, text) }),
+      h("span", { class: "muted", text: fmt(text.length) + " caractères" })),
+    h("textarea", { readonly: true, spellcheck: "false" }, text)
+  );
+  const d = r.data;
+  return h("div", { class: "code" },
+    block("HTML source", d.source?.html || "", "source-" + safeName(d.url) + ".html"),
+    block("HTML rendu", d.rendered || "", "rendu-" + safeName(d.url) + ".html"));
+}
+
+/* ----- Plain-text report for a ticket ----- */
+function textReport(r) {
+  const d = r.data, lines = [];
+  const list = (title, items, line) => {
+    if (!items.length) return;
+    lines.push("", title + " (" + items.length + ")");
+    items.forEach((item) => lines.push("- " + line(item)));
+  };
+  lines.push("Comparaison HTML source / HTML rendu (JavaScript)", "URL : " + d.url, "Capture : " + new Date(d.capturedAt || Date.now()).toLocaleString("fr-FR"));
+  if (d.source?.status) lines.push("HTML source : HTTP " + d.source.status + (d.source.withCookies ? " (avec cookies)" : " (sans cookies)"));
+  lines.push("", level(r.pct)[0] + " : " + String(r.pct).replace(".", ",") + " % du texte n’existe qu’après JavaScript (" + fmt(r.words.js) + " mots sur " + fmt(r.words.ren) + ").",
+    "Les crawlers qui n’exécutent pas JavaScript (GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, PerplexityBot d’après l’étude Vercel / MERJ, 2024) ne lisent pas ce contenu.",
+    "", "Liens : " + r.links.ren + " (" + r.links.added.length + " ajoutés par JS, " + r.links.removed.length + " retirés, " + r.links.dead.length + " sans URL crawlable)",
+    "Images : " + r.images.total + " (" + r.images.js.length + " ajoutées par JS, " + r.images.lazy.length + " en lazy-load JS, " + r.images.alt.length + " alt modifiés)",
+    "Titres H1–H6 : " + r.hn.src.length + " dans le source, " + r.hn.ren.length + " après JS");
+  lines.push("", "Éléments clés");
+  keyRows(r).forEach((row) => {
+    let line = "- " + row.label + " : " + STATUS[row.status][0][0].toLowerCase() + STATUS[row.status][0].slice(1);
+    if (row.status === "add" || row.status === "mod") line += " → " + cut((row.b || "").replace(/\n/g, " ; "), 200);
+    if (row.status === "mod" || row.status === "del") line += " (source : " + cut((row.a || "").replace(/\n/g, " ; "), 200) + ")";
+    lines.push(line);
+  });
+  list("Textes ajoutés par JavaScript", r.textAdded, (x) => "[" + x.where + "] " + cut(x.text, 200) + " (" + x.words + " mots)");
+  list("Liens ajoutés par JavaScript", r.links.added, (x) => (x.text || "(sans texte)") + " → " + x.href);
+  list("Titres ajoutés par JavaScript", r.hnAdded, (x) => "H" + x.level + " " + x.text);
+  list("Images ajoutées par JavaScript", r.images.js, (x) => x.url);
+  list("Liens sans URL crawlable", r.links.dead, (x) => (x.text || "(sans texte)") + " → " + (x.raw ?? "(pas de href)"));
+  list("Textes du source modifiés ou retirés par JavaScript", r.textRemoved, (x) => "[" + x.where + "] " + cut(x.text, 200));
+  list("Liens retirés par JavaScript", r.links.removed, (x) => (x.text || "(sans texte)") + " → " + x.href);
+  lines.push("", "Outil : https://gaetan-alzieu.github.io/seo-geo-toolbox/#source-vs-rendu");
+  return lines.join("\n");
+}
+
+/* ---------- Input: bookmarklet message, JSON file, or paste ---------- */
+function run(data) {
+  if (!data || typeof data.rendered !== "string") return toast("Données illisibles.");
+  try { render(analyze(data)); } catch (error) { console.error(error); toast("Analyse impossible : " + error.message); }
+}
+
+let received = false;
+addEventListener("message", (event) => {
+  if (received || !window.opener || event.source !== window.opener) return;
+  const data = event.data;
+  if (!data || data.type !== "jsdiff-data") return;
+  try { if (new URL(data.url).origin !== event.origin) return; } catch { return; }
+  received = true;
+  run(data);
+});
+if (window.opener) {
+  document.getElementById("waiting").hidden = false;
+  const ping = () => { try { window.opener.postMessage({ type: "jsdiff-ready" }, "*"); } catch { /* opener gone */ } };
+  ping();
+  const timer = setInterval(() => (received ? clearInterval(timer) : ping()), 500);
+  setTimeout(() => {
+    clearInterval(timer);
+    if (!received) document.getElementById("waiting").textContent = "Aucune donnée reçue. Si le bookmarklet a téléchargé un fichier .json, déposez-le ci-dessous.";
+  }, 20000);
+}
+
+const readFile = (file) => file && file.text().then((text) => { received = true; run(JSON.parse(text)); }).catch(() => toast("Ce fichier n’est pas un export du bookmarklet."));
+document.getElementById("file").addEventListener("change", (event) => readFile(event.target.files[0]));
+const importBox = document.getElementById("import");
+addEventListener("dragover", (event) => { event.preventDefault(); importBox.classList.add("dragging"); });
+addEventListener("dragleave", () => importBox.classList.remove("dragging"));
+addEventListener("drop", (event) => { event.preventDefault(); importBox.classList.remove("dragging"); readFile(event.dataTransfer.files[0]); });
+document.getElementById("p-go").addEventListener("click", () => {
+  const url = document.getElementById("p-url").value.trim();
+  const source = document.getElementById("p-source").value, rendered = document.getElementById("p-rendered").value;
+  try { new URL(url); } catch { return toast("Indiquez l’URL complète de la page (https://…)."); }
+  if (!source || !rendered) return toast("Collez les deux HTML.");
+  received = true;
+  run({ type: "jsdiff-data", url, rendered, css: [], source: { html: source, url } });
+});
+</script>
+</body>
+</html>
